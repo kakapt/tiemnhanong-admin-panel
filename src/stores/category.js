@@ -16,10 +16,11 @@ export const useCategoryStore = defineStore('category', {
                 // API: { category_id, name, children }
                 // AntD: { key, title, children }
                 const format = (nodes) => nodes.map(n => ({
-                    ...n, // <--- FIX: Spread raw data FIRST
-                    key: n.category_id, // Then overwrite/add the UI properties
-                    title: n.name,
-                    children: n.children ? format(n.children) : [] // Ensure this is the final 'children' value
+                    ...n,
+                    key: n.category_id,   // Used by Tree component for uniqueness
+                    value: n.category_id, // <--- REQUIRED: Used by TreeSelect for the v-model value
+                    title: n.name,        // Used for display label
+                    children: n.children ? format(n.children) : []
                 }));
 
                 this.treeData = format(res.data);

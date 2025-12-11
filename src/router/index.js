@@ -2,30 +2,42 @@ import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import Login from '../views/auth/Login.vue';
 import CategoryManager from '../views/category/CategoryManager.vue';
+import ProductList from '../views/product/ProductList.vue';
+import ProductEditor from '../views/product/ProductEditor.vue';
 
 const routes = [
-  { path: '/login', component: Login },
-  { 
-    path: '/', 
-    component: CategoryManager, // We will make this the home for now
-    meta: { requiresAuth: true } 
-  }
+    { path: '/login', component: Login },
+    {
+        path: '/',
+        component: CategoryManager, // We will make this the home for now
+        meta: { requiresAuth: true }
+    },
+    {
+        path: '/products',
+        component: ProductList,
+        meta: { requiresAuth: true }
+    },
+    {
+        path: '/products/:id', // Matches UUIDs and the literal string "new"
+        component: ProductEditor,
+        meta: { requiresAuth: true }
+    }
 ];
 
 const router = createRouter({
-  history: createWebHistory(),
-  routes
+    history: createWebHistory(),
+    routes
 });
 
 // Navigation Guard: Protect pages
 router.beforeEach((to, from, next) => {
-  const authStore = useAuthStore();
-  
-  if (to.meta.requiresAuth && !authStore.token) {
-    next('/login');
-  } else {
-    next();
-  }
+    const authStore = useAuthStore();
+
+    if (to.meta.requiresAuth && !authStore.token) {
+        next('/login');
+    } else {
+        next();
+    }
 });
 
 export default router;
