@@ -17,6 +17,9 @@
           <a-menu-item key="orders" @click="$router.push('/orders')">
             Order Manager
           </a-menu-item>
+          <a-menu-item key="promotions" @click="$router.push('/promotions')">
+            Promotions
+          </a-menu-item>
           <a-menu-item key="logout" @click="handleLogout" class="logout-item">
             Logout
           </a-menu-item>
@@ -47,7 +50,8 @@ const isLoginPage = computed(() => route.path === '/login');
 // Highlight the correct menu item based on the URL
 const currentRouteKey = computed(() => {
   if (route.path.startsWith('/products')) return 'products';
-  if (route.path.startsWith('/orders')) return 'orders'; // Added
+  if (route.path.startsWith('/orders')) return 'orders';
+  if (route.path.startsWith('/promotions')) return 'promotions';
   return 'categories';
 });
 
