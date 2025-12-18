@@ -1,13 +1,41 @@
 <template>
   <div class="product-editor">
-    <a-page-header
+      <a-page-header
       :title="isEditMode ? 'Edit Product' : 'New Product'"
       @back="$router.push('/products')"
     >
       <template #extra>
+        <template v-if="isEditMode">
+           <a-popconfirm
+              v-if="formState.is_active"
+              title="Stop selling this product?"
+              ok-text="Deactivate"
+              cancel-text="Cancel"
+              @confirm="handleToggleStatus"
+           >
+              <a-button danger>Deactivate</a-button>
+           </a-popconfirm>
+
+           <a-button
+              v-else
+              type="primary"
+              ghost
+              @click="handleToggleStatus"
+           >
+              Activate Product
+           </a-button>
+        </template>
+
         <a-button @click="handleSaveGeneral" type="primary" :loading="saving">
           Save General Info
         </a-button>
+      </template>
+
+      <template #tags>
+        <template v-if="isEditMode">
+            <a-tag v-if="formState.is_active" color="green">Active</a-tag>
+            <a-tag v-else color="red">Inactive</a-tag>
+        </template>
       </template>
     </a-page-header>
 
@@ -21,14 +49,16 @@
                 <a-form-item label="Product Name" required>
                   <a-input v-model:value="formState.name" />
                 </a-form-item>
+
                 <a-form-item label="Description">
-                  <a-textarea v-model:value="formState.description" :rows="4" />
+                  <RichTextEditor v-model="formState.description" />
                 </a-form-item>
               </a-col>
+
               <a-col :span="8">
                 <a-form-item label="Brand">
                   <a-select v-model:value="formState.brand_id" placeholder="Select Brand">
-                     </a-select>
+                      </a-select>
                 </a-form-item>
 
                 <a-form-item label="Category">
@@ -76,20 +106,39 @@
             </a-button>
           </div>
           <a-table
-            :columns="variantColumns"
-            :data-source="productStore.currentProduct?.variants || []"
-            row-key="variant_id"
-            :pagination="false"
-          >
-            <template #bodyCell="{ column, record }">
-              <template v-if="column.key === 'action'">
-                <a-button type="link" @click="openVariantModal(record)">Edit</a-button>
-                <a-popconfirm title="Delete?" @confirm="handleDeleteVariant(record.variant_id)">
-                   <a-button type="link" danger>Delete</a-button>
-                </a-popconfirm>
-              </template>
-            </template>
-          </a-table>
+    :columns="variantColumns"
+    :data-source="productStore.currentProduct?.variants || []"
+    row-key="variant_id"
+    :pagination="false"
+    >
+    <template #bodyCell="{ column, record }">
+
+        <template v-if="column.key === 'is_active'">
+            <a-tag :color="record.is_active ? 'green' : 'red'">
+                {{ record.is_active ? 'Active' : 'Inactive' }}
+            </a-tag>
+        </template>
+
+        <template v-else-if="column.key === 'action'">
+        <a-button type="link" @click="openVariantModal(record)">Edit</a-button>
+
+        <a-popconfirm
+            :title="`Are you sure you want to ${record.is_active ? 'deactivate' : 'reactivate'} ${record.name}?`"
+            :ok-text="record.is_active ? 'Deactivate' : 'Activate'"
+            :ok-button-props="{ danger: record.is_active }"
+            @confirm="handleToggleVariantStatus(record)"
+        >
+            <a-button type="link" :danger="record.is_active" size="small">
+                {{ record.is_active ? 'Deactivate' : 'Activate' }}
+            </a-button>
+        </a-popconfirm>
+
+        <a-popconfirm title="Delete?" @confirm="handleDeleteVariant(record.variant_id)">
+            <a-button type="link" danger size="small">Delete</a-button>
+        </a-popconfirm>
+        </template>
+    </template>
+    </a-table>
         </a-tab-pane>
 
         <a-tab-pane key="images" tab="Images" :disabled="!isEditMode">
@@ -113,21 +162,50 @@
               </div>
           </div>
 
-          <div class="image-grid">
-            <div
-              v-for="img in productStore.currentProduct?.images || []"
-              :key="img.image_id"
-              class="image-card"
-              :class="{ 'is-thumbnail': img.is_thumbnail }"
-            >
-              <img :src="getImageUrl(img.url)" />
-              <div class="actions">
-                <star-filled v-if="img.is_thumbnail" class="star-icon active" />
-                <star-outlined v-else class="star-icon" @click="handleSetThumbnail(img.image_id)" />
-                <delete-outlined class="delete-icon" @click="handleDeleteImage(img.image_id)" />
+          <draggable
+            v-model="localImages"
+            item-key="image_id"
+            class="image-grid"
+            ghost-class="ghost"
+            @end="handleReorder"
+          >
+            <template #item="{ element }">
+              <div class="image-card" :class="{ 'is-thumbnail': element.is_thumbnail }">
+
+                <div class="img-wrapper">
+                   <img :src="getImageUrl(element.image_url)" />
+                </div>
+
+                <div class="variant-select">
+                   <a-select
+                      v-model:value="element.variant_id"
+                      placeholder="All Variants"
+                      size="small"
+                      style="width: 100%"
+                      allowClear
+                      @change="(val) => handleAssignVariant(element.image_id, val)"
+                   >
+                      <a-select-option
+                         v-for="v in productStore.currentProduct?.variants || []"
+                         :key="v.variant_id"
+                         :value="v.variant_id"
+                      >
+                         {{ v.sku }} - {{ v.name }}
+                      </a-select-option>
+                   </a-select>
+                </div>
+
+                <div class="actions">
+                  <a-tooltip title="Set as Thumbnail">
+                    <star-filled v-if="element.is_thumbnail" class="star-icon active" />
+                    <star-outlined v-else class="star-icon" @click="handleSetThumbnail(element.image_id)" />
+                  </a-tooltip>
+                  <delete-outlined class="delete-icon" @click="handleDeleteImage(element.image_id)" />
+                </div>
+
               </div>
-            </div>
-          </div>
+            </template>
+          </draggable>
         </a-tab-pane>
 
       </a-tabs>
@@ -159,7 +237,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, computed } from 'vue';
+import { ref, reactive, onMounted, computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useProductStore } from '@/stores/product';
 import { useCategoryStore } from '@/stores/category';
@@ -168,6 +246,8 @@ import { message } from 'ant-design-vue';
 import {
   PlusOutlined, InboxOutlined, StarOutlined, StarFilled, DeleteOutlined
 } from '@ant-design/icons-vue';
+import RichTextEditor from '@/components/RichTextEditor.vue';
+import draggable from 'vuedraggable'; // --- IMPORT DRAGGABLE ---
 
 const route = useRoute();
 const router = useRouter();
@@ -178,17 +258,19 @@ const isEditMode = computed(() => route.params.id !== 'new');
 const activeTab = ref('general');
 const saving = ref(false);
 const urlInput = ref('');
+const localImages = ref([]); // --- LOCAL STATE FOR DRAG & DROP ---
 
 // Form State (General)
 const formState = reactive({
   name: '',
-  description: '',
+  description: [],
   brand_id: null,
   category_ids: [],
   has_variants: false,
   price: 0,
   stock_quantity: 0,
-  sku: ''
+  sku: '',
+  is_active: true
 });
 
 // Variant Table & Modal
@@ -199,47 +281,146 @@ const variantColumns = [
   { title: 'Name', dataIndex: 'name', key: 'name' },
   { title: 'Price', dataIndex: 'price', key: 'price' },
   { title: 'Stock', dataIndex: 'stock_quantity', key: 'stock_quantity' },
+  { title: 'Status', dataIndex: 'is_active', key: 'is_active', width: 90 },
   { title: 'Action', key: 'action' }
 ];
 
+// Helper: Fill form
+const populateForm = (p) => {
+  if (!p) return;
+  formState.name = p.name;
+  formState.is_active = p.is_active;
+
+  // Robust Description Parsing
+  if (typeof p.description === 'string') {
+     try {
+       formState.description = JSON.parse(p.description);
+     } catch (e) {
+       formState.description = [{ type: 'paragraph', content: p.description }];
+     }
+  } else {
+     formState.description = p.description || [];
+  }
+
+  formState.brand_id = p.brand?.brand_id;
+  formState.category_ids = p.categories ? p.categories.map(c => c.category_id) : [];
+  formState.has_variants = p.has_variants;
+
+  if (!p.has_variants && p.variants && p.variants.length > 0) {
+     const v = p.variants[0];
+     formState.price = v.price;
+     formState.stock_quantity = v.stock_quantity;
+     formState.sku = v.sku;
+  }
+};
+
+// Add the Toggle Handler
+const handleToggleStatus = async () => {
+  try {
+    if (formState.is_active) {
+      // Currently Active -> Deactivate
+      await productApi.deactivateProduct(route.params.id);
+      message.success('Product deactivated');
+      formState.is_active = false; // Update local state
+    } else {
+      // Currently Inactive -> Reactivate
+      await productApi.reactivateProduct(route.params.id);
+      message.success('Product is now active');
+      formState.is_active = true; // Update local state
+    }
+    // Refresh data to be safe
+    await productStore.fetchProductDetail(route.params.id);
+  } catch (err) {
+    message.error('Failed to change status');
+  }
+};
+
+const handleToggleVariantStatus = async (record) => {
+    const action = record.is_active
+        ? productApi.deactivateVariant
+        : productApi.reactivateVariant;
+
+    try {
+        await action(record.variant_id);
+        message.success(`Variant ${record.is_active ? 'deactivated' : 'reactivated'}.`);
+        // Refresh the product details to update the table status
+        await productStore.fetchProductDetail(route.params.id);
+    } catch (e) {
+        message.error('Failed to change variant status.');
+    }
+};
+
+const resetForm = () => {
+  formState.name = '';
+  formState.description = [];
+  formState.brand_id = null;
+  formState.category_ids = [];
+  formState.has_variants = false;
+  formState.price = 0;
+  formState.stock_quantity = 0;
+  formState.sku = '';
+  activeTab.value = 'general';
+  productStore.currentProduct = null;
+  localImages.value = [];
+};
+
 // --- LIFECYCLE ---
 onMounted(async () => {
-  await categoryStore.fetchTree(); // Load categories for dropdown
-
+  await categoryStore.fetchTree();
   if (isEditMode.value) {
     await productStore.fetchProductDetail(route.params.id);
-    const p = productStore.currentProduct;
-
-    // Populate Form
-    formState.name = p.name;
-    // Handle JSON description if object, else string
-    formState.description = typeof p.description === 'object' ? JSON.stringify(p.description) : p.description;
-    formState.brand_id = p.brand?.brand_id;
-    formState.category_ids = p.categories.map(c => c.category_id);
-    formState.has_variants = p.has_variants;
+    populateForm(productStore.currentProduct);
+  } else {
+    resetForm();
   }
 });
+
+// --- WATCHERS ---
+// Handle Route Changes (New vs Edit)
+watch(
+  () => route.params.id,
+  async (newId) => {
+    if (newId === 'new') {
+      resetForm();
+    } else if (newId) {
+      if (productStore.currentProduct?.product_id !== newId) {
+         await productStore.fetchProductDetail(newId);
+      }
+      populateForm(productStore.currentProduct);
+    }
+  }
+);
+
+// Sync Local Images with Store (Deep Watch)
+watch(
+  () => productStore.currentProduct?.images,
+  (newImages) => {
+    if (newImages) {
+      // Deep copy to break reference with store, preventing mutation warnings during drag
+      localImages.value = JSON.parse(JSON.stringify(newImages));
+    } else {
+      localImages.value = [];
+    }
+  },
+  { immediate: true, deep: true }
+);
 
 // --- GENERAL ACTIONS ---
 const handleSaveGeneral = async () => {
   saving.value = true;
-
   const payload = { ...formState };
-  // Ensure description is JSON if your backend expects it strictly,
-  // currently backend handles stringifying, but let's be safe:
-  payload.description = { text: formState.description };
+  payload.description = formState.description; // Send as Array
 
   let resultId;
   if (isEditMode.value) {
-     // Update
      await productStore.updateProduct(route.params.id, payload);
      resultId = route.params.id;
   } else {
-     // Create
      resultId = await productStore.createProduct(payload);
      if (resultId) {
-       router.replace(`/products/${resultId}`); // Switch to Edit Mode
-       activeTab.value = 'images'; // Encourage adding images next
+       router.replace(`/products/${resultId}`);
+       await productStore.fetchProductDetail(resultId);
+       activeTab.value = 'images';
      }
   }
   saving.value = false;
@@ -248,17 +429,9 @@ const handleSaveGeneral = async () => {
 // --- VARIANT ACTIONS ---
 const openVariantModal = (record) => {
   if (record) {
-    variantForm.id = record.variant_id;
-    variantForm.name = record.name;
-    variantForm.sku = record.sku;
-    variantForm.price = record.price;
-    variantForm.stock_quantity = record.stock_quantity;
+    Object.assign(variantForm, record, { id: record.variant_id });
   } else {
-    variantForm.id = null;
-    variantForm.name = '';
-    variantForm.sku = '';
-    variantForm.price = 0;
-    variantForm.stock_quantity = 0;
+    Object.assign(variantForm, { id: null, name: '', sku: '', price: 0, stock_quantity: 0 });
   }
   variantModalOpen.value = true;
 };
@@ -273,7 +446,7 @@ const handleSaveVariant = async () => {
     }
     message.success('Variant saved');
     variantModalOpen.value = false;
-    await productStore.fetchProductDetail(route.params.id); // Refresh table
+    await productStore.fetchProductDetail(route.params.id);
   } catch(e) {
     message.error('Failed to save variant');
   }
@@ -285,11 +458,7 @@ const handleDeleteVariant = async (id) => {
 };
 
 // --- IMAGE ACTIONS ---
-const getImageUrl = (url) => {
-  // If absolute URL (CDN), return as is. If relative, prepend API_URL.
-  if (url.startsWith('http')) return url;
-  return `http://localhost:3000${url}`;
-};
+const getImageUrl = (url) => url || '';
 
 const handleFileUpload = async ({ file, onSuccess, onError }) => {
   const formData = new FormData();
@@ -304,15 +473,21 @@ const handleFileUpload = async ({ file, onSuccess, onError }) => {
   }
 };
 
+// --- FIXED URL UPLOAD ---
 const handleUrlUpload = async () => {
   if (!urlInput.value) return;
   try {
-    await productApi.uploadImages(route.params.id, { urls: [urlInput.value] });
+    // USE NEW API METHOD TO ENSURE JSON HEADER
+    // If you haven't created this method in api/product.js yet,
+    // ensure you are NOT sending this to a multipart/form-data endpoint.
+    await productApi.uploadImageUrl(route.params.id, urlInput.value);
+
     message.success('Image added');
     urlInput.value = '';
     await productStore.refreshImages(route.params.id);
   } catch (err) {
-    message.error('Invalid URL');
+    console.error(err);
+    message.error('Invalid URL or Backend Error');
   }
 };
 
@@ -325,25 +500,95 @@ const handleDeleteImage = async (imageId) => {
   await productApi.deleteImage(imageId);
   await productStore.refreshImages(route.params.id);
 };
+
+// --- NEW: REORDER & ASSIGNMENT ---
+const handleReorder = async () => {
+  const imageIds = localImages.value.map(img => img.image_id);
+  try {
+    await productApi.reorderImages(route.params.id, imageIds);
+    message.success('Order saved');
+  } catch (err) {
+    message.error('Failed to reorder');
+  }
+};
+
+const handleAssignVariant = async (imageId, variantId) => {
+  try {
+    await productApi.assignImageToVariant(route.params.id, imageId, variantId);
+    message.success('Assigned to variant');
+  } catch (err) {
+    message.error('Failed to assign');
+  }
+};
 </script>
 
 <style scoped>
 .tip { color: #999; font-size: 12px; margin-top: 4px; }
 .upload-area { margin-bottom: 20px; }
 .url-upload { margin-top: 10px; }
-.image-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+
+/* DRAGGABLE GRID STYLES */
+.image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+}
 
 .image-card {
-  position: relative; border: 1px solid #eee; border-radius: 8px; overflow: hidden; height: 150px;
+  position: relative;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  overflow: hidden;
+  height: 230px; /* Taller to fit select box */
+  display: flex;
+  flex-direction: column;
+  background: white;
+  transition: box-shadow 0.2s;
 }
-.image-card img { width: 100%; height: 100%; object-fit: cover; }
+.image-card:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
 .image-card.is-thumbnail { border: 2px solid #1890ff; }
 
-.actions {
-  position: absolute; bottom: 0; left: 0; right: 0;
-  background: rgba(0,0,0,0.6); display: flex; justify-content: space-around; padding: 4px;
+/* Draggable Ghost (The empty space where you drop) */
+.ghost {
+  opacity: 0.5;
+  background: #e6f7ff;
+  border: 2px dashed #1890ff;
 }
-.star-icon, .delete-icon { color: white; cursor: pointer; font-size: 16px; }
-.star-icon.active { color: #1890ff; }
+
+.img-wrapper {
+  height: 140px;
+  width: 100%;
+  background: #f5f5f5;
+}
+.img-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.variant-select {
+  padding: 8px;
+  background: #fff;
+  border-top: 1px solid #f0f0f0;
+}
+
+.actions {
+  margin-top: auto;
+  background: #fafafa;
+  display: flex;
+  justify-content: space-around;
+  padding: 8px;
+  border-top: 1px solid #eee;
+}
+.star-icon, .delete-icon {
+  cursor: pointer;
+  font-size: 16px;
+  color: #888;
+  transition: color 0.2s;
+}
+.star-icon:hover { color: #faad14; }
+.star-icon.active { color: #faad14; }
 .delete-icon:hover { color: #ff4d4f; }
 </style>

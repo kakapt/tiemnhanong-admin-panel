@@ -4,6 +4,8 @@ import Login from '../views/auth/Login.vue';
 import CategoryManager from '../views/category/CategoryManager.vue';
 import ProductList from '../views/product/ProductList.vue';
 import ProductEditor from '../views/product/ProductEditor.vue';
+import OrderList from '../views/order/OrderList.vue';
+import OrderDetails from '../views/order/OrderDetails.vue';
 
 const routes = [
     { path: '/login', component: Login },
@@ -20,6 +22,16 @@ const routes = [
     {
         path: '/products/:id', // Matches UUIDs and the literal string "new"
         component: ProductEditor,
+        meta: { requiresAuth: true }
+    },
+    {
+        path: '/orders',
+        component: OrderList,
+        meta: { requiresAuth: true }
+    },
+    {
+        path: '/orders/:id',
+        component: OrderDetails,
         meta: { requiresAuth: true }
     }
 ];
