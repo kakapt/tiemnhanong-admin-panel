@@ -49,6 +49,12 @@
             </a-tag>
           </template>
 
+          <template v-if="column.key === 'updated_at'">
+            <a-tooltip :title="dateUtils.formatFull(record.updated_at)">
+              <span>{{ dateUtils.formatRelative(record.updated_at) }}</span>
+            </a-tooltip>
+          </template>
+
           <template v-if="column.key === 'action'">
             <a-button type="link" @click="$router.push(`/products/${record.product_id}`)" size="small">
               Edit
@@ -76,12 +82,13 @@
 import { ref, reactive, onMounted, computed, watch } from 'vue';
 import { useProductStore } from '@/stores/product';
 import { PlusOutlined } from '@ant-design/icons-vue';
-import { message } from 'ant-design-vue'; // Assuming Ant Design components are available
-import productApi from '@/api/product'; // Assuming this provides the toggle methods
+import { message } from 'ant-design-vue';
+import productApi from '@/api/product';
+import { dateUtils } from '@/utils/date'; // Import the global utility
 
 const productStore = useProductStore();
 const searchQuery = ref('');
-const statusFilter = ref('active'); // NEW: Initial filter state
+const statusFilter = ref('active');
 
 const columns = [
   { title: 'Image', key: 'image', width: 80 },
@@ -89,19 +96,17 @@ const columns = [
   { title: 'Price', dataIndex: 'price', key: 'price' },
   { title: 'Stock', dataIndex: 'stock', key: 'stock' },
   { title: 'Status', key: 'is_active', width: 100 },
+  { title: 'Updated', key: 'updated_at', width: 150 }, // Added Column
   { title: 'Action', key: 'action', width: 150 }
 ];
 
-// Computed pagination object for Ant Design Table
 const pagination = computed(() => ({
   total: productStore.pagination.total,
   current: productStore.pagination.current,
   pageSize: productStore.pagination.pageSize,
 }));
 
-// --- CORE DATA LOADING FUNCTION (Unified) ---
 const loadProducts = (page = productStore.pagination.current) => {
-    // 1. Determine the status filter value
     let isActiveFilter = undefined;
     if (statusFilter.value === 'active') {
         isActiveFilter = true;
@@ -113,21 +118,21 @@ const loadProducts = (page = productStore.pagination.current) => {
         page: page,
         limit: productStore.pagination.pageSize,
         search: searchQuery.value,
-        is_active: isActiveFilter, // NEW FILTER PARAMETER
+        is_active: isActiveFilter,
     });
 };
 
 onMounted(() => {
+    // loadOrders(); // Assuming loadProducts() based on logic, fixed below
     loadProducts();
 });
 
-// Watch status filter change to reset pagination and reload
 watch(statusFilter, () => {
     loadProducts(1);
 });
 
 const handleSearch = () => {
-    loadProducts(1); // Reset to page 1 when searching
+    loadProducts(1);
 };
 
 const handleTableChange = (pag) => {
@@ -135,7 +140,6 @@ const handleTableChange = (pag) => {
     loadProducts(pag.current);
 };
 
-// --- NEW: TOGGLE STATUS ACTION ---
 const handleToggleStatus = async (record) => {
     const action = record.is_active
         ? productApi.deactivateProduct
@@ -144,14 +148,12 @@ const handleToggleStatus = async (record) => {
     try {
         await action(record.product_id);
         message.success(`Product ${record.is_active ? 'deactivated' : 'reactivated'} successfully!`);
-        // Refresh the current page to update the list
         loadProducts(productStore.pagination.current);
     } catch (e) {
         message.error('Failed to change status.');
     }
 };
 
-// Helper to handle relative vs absolute URLs
 const getImageUrl = (url) => {
   if (url && url.startsWith('http')) return url;
   return `http://localhost:3000${url}`;
@@ -160,7 +162,7 @@ const getImageUrl = (url) => {
 
 <style scoped>
 .header-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-.filters { margin-bottom: 16px; display: flex; gap: 16px; align-items: center; } /* Adjusted filters style */
+.filters { margin-bottom: 16px; display: flex; gap: 16px; align-items: center; }
 .thumb { width: 40px; height: 40px; object-fit: cover; border-radius: 4px; border: 1px solid #eee; }
 .no-thumb { width: 40px; height: 40px; background: #f5f5f5; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #999; border-radius: 4px;}
 </style>

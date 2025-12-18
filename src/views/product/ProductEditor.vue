@@ -1,29 +1,29 @@
 <template>
   <div class="product-editor">
-      <a-page-header
+    <a-page-header
       :title="isEditMode ? 'Edit Product' : 'New Product'"
       @back="$router.push('/products')"
     >
       <template #extra>
         <template v-if="isEditMode">
-           <a-popconfirm
-              v-if="formState.is_active"
-              title="Stop selling this product?"
-              ok-text="Deactivate"
-              cancel-text="Cancel"
-              @confirm="handleToggleStatus"
-           >
-              <a-button danger>Deactivate</a-button>
-           </a-popconfirm>
+          <a-popconfirm
+            v-if="formState.is_active"
+            title="Stop selling this product?"
+            ok-text="Deactivate"
+            cancel-text="Cancel"
+            @confirm="handleToggleStatus"
+          >
+            <a-button danger>Deactivate</a-button>
+          </a-popconfirm>
 
-           <a-button
-              v-else
-              type="primary"
-              ghost
-              @click="handleToggleStatus"
-           >
-              Activate Product
-           </a-button>
+          <a-button
+            v-else
+            type="primary"
+            ghost
+            @click="handleToggleStatus"
+          >
+            Activate Product
+          </a-button>
         </template>
 
         <a-button @click="handleSaveGeneral" type="primary" :loading="saving">
@@ -33,8 +33,8 @@
 
       <template #tags>
         <template v-if="isEditMode">
-            <a-tag v-if="formState.is_active" color="green">Active</a-tag>
-            <a-tag v-else color="red">Inactive</a-tag>
+          <a-tag v-if="formState.is_active" color="green">Active</a-tag>
+          <a-tag v-else color="red">Inactive</a-tag>
         </template>
       </template>
     </a-page-header>
@@ -58,18 +58,37 @@
               <a-col :span="8">
                 <a-form-item label="Brand">
                   <a-select v-model:value="formState.brand_id" placeholder="Select Brand">
-                      </a-select>
+                  </a-select>
                 </a-form-item>
 
                 <a-form-item label="Category">
-                   <a-tree-select
-                      v-model:value="formState.category_ids"
-                      :tree-data="categoryStore.treeData"
-                      multiple
-                      tree-checkable
-                      placeholder="Select Categories"
-                    />
+                  <a-tree-select
+                    v-model:value="formState.category_ids"
+                    :tree-data="categoryStore.treeData"
+                    multiple
+                    tree-checkable
+                    placeholder="Select Categories"
+                  />
                 </a-form-item>
+
+                <a-card
+                  v-if="isEditMode && productStore.currentProduct"
+                  title="Product Timeline"
+                  :bordered="false"
+                  class="mt-4 timeline-card"
+                >
+                  <p>
+                    <strong>Created:</strong><br />
+                    {{ dateUtils.formatStandard(productStore.currentProduct.created_at) }}
+                    <span class="text-secondary">({{ dateUtils.formatRelative(productStore.currentProduct.created_at) }})</span>
+                  </p>
+                  <p>
+                    <strong>Last Modified:</strong><br />
+                    <a-tooltip :title="dateUtils.formatFull(productStore.currentProduct.updated_at)">
+                      <span>{{ dateUtils.formatRelative(productStore.currentProduct.updated_at) }}</span>
+                    </a-tooltip>
+                  </p>
+                </a-card>
 
                 <a-divider />
 
@@ -106,60 +125,59 @@
             </a-button>
           </div>
           <a-table
-    :columns="variantColumns"
-    :data-source="productStore.currentProduct?.variants || []"
-    row-key="variant_id"
-    :pagination="false"
-    >
-    <template #bodyCell="{ column, record }">
+            :columns="variantColumns"
+            :data-source="productStore.currentProduct?.variants || []"
+            row-key="variant_id"
+            :pagination="false"
+          >
+            <template #bodyCell="{ column, record }">
+              <template v-if="column.key === 'is_active'">
+                <a-tag :color="record.is_active ? 'green' : 'red'">
+                  {{ record.is_active ? 'Active' : 'Inactive' }}
+                </a-tag>
+              </template>
 
-        <template v-if="column.key === 'is_active'">
-            <a-tag :color="record.is_active ? 'green' : 'red'">
-                {{ record.is_active ? 'Active' : 'Inactive' }}
-            </a-tag>
-        </template>
+              <template v-else-if="column.key === 'action'">
+                <a-button type="link" @click="openVariantModal(record)">Edit</a-button>
 
-        <template v-else-if="column.key === 'action'">
-        <a-button type="link" @click="openVariantModal(record)">Edit</a-button>
+                <a-popconfirm
+                  :title="`Are you sure you want to ${record.is_active ? 'deactivate' : 'reactivate'} ${record.name}?`"
+                  :ok-text="record.is_active ? 'Deactivate' : 'Activate'"
+                  :ok-button-props="{ danger: record.is_active }"
+                  @confirm="handleToggleVariantStatus(record)"
+                >
+                  <a-button type="link" :danger="record.is_active" size="small">
+                    {{ record.is_active ? 'Deactivate' : 'Activate' }}
+                  </a-button>
+                </a-popconfirm>
 
-        <a-popconfirm
-            :title="`Are you sure you want to ${record.is_active ? 'deactivate' : 'reactivate'} ${record.name}?`"
-            :ok-text="record.is_active ? 'Deactivate' : 'Activate'"
-            :ok-button-props="{ danger: record.is_active }"
-            @confirm="handleToggleVariantStatus(record)"
-        >
-            <a-button type="link" :danger="record.is_active" size="small">
-                {{ record.is_active ? 'Deactivate' : 'Activate' }}
-            </a-button>
-        </a-popconfirm>
-
-        <a-popconfirm title="Delete?" @confirm="handleDeleteVariant(record.variant_id)">
-            <a-button type="link" danger size="small">Delete</a-button>
-        </a-popconfirm>
-        </template>
-    </template>
-    </a-table>
+                <a-popconfirm title="Delete?" @confirm="handleDeleteVariant(record.variant_id)">
+                  <a-button type="link" danger size="small">Delete</a-button>
+                </a-popconfirm>
+              </template>
+            </template>
+          </a-table>
         </a-tab-pane>
 
         <a-tab-pane key="images" tab="Images" :disabled="!isEditMode">
           <div class="upload-area">
-             <a-upload-dragger
-                :customRequest="handleFileUpload"
-                multiple
-                :showUploadList="false"
-              >
-                <p class="ant-upload-drag-icon"><inbox-outlined /></p>
-                <p class="ant-upload-text">Click or drag files to upload</p>
-              </a-upload-dragger>
+            <a-upload-dragger
+              :customRequest="handleFileUpload"
+              multiple
+              :showUploadList="false"
+            >
+              <p class="ant-upload-drag-icon"><inbox-outlined /></p>
+              <p class="ant-upload-text">Click or drag files to upload</p>
+            </a-upload-dragger>
 
-              <div class="url-upload">
-                 <a-input-search
-                    v-model:value="urlInput"
-                    placeholder="Or paste image URL"
-                    enter-button="Add URL"
-                    @search="handleUrlUpload"
-                 />
-              </div>
+            <div class="url-upload">
+              <a-input-search
+                v-model:value="urlInput"
+                placeholder="Or paste image URL"
+                enter-button="Add URL"
+                @search="handleUrlUpload"
+              />
+            </div>
           </div>
 
           <draggable
@@ -173,26 +191,26 @@
               <div class="image-card" :class="{ 'is-thumbnail': element.is_thumbnail }">
 
                 <div class="img-wrapper">
-                   <img :src="getImageUrl(element.image_url)" />
+                  <img :src="getImageUrl(element.image_url)" />
                 </div>
 
                 <div class="variant-select">
-                   <a-select
-                      v-model:value="element.variant_id"
-                      placeholder="All Variants"
-                      size="small"
-                      style="width: 100%"
-                      allowClear
-                      @change="(val) => handleAssignVariant(element.image_id, val)"
-                   >
-                      <a-select-option
-                         v-for="v in productStore.currentProduct?.variants || []"
-                         :key="v.variant_id"
-                         :value="v.variant_id"
-                      >
-                         {{ v.sku }} - {{ v.name }}
-                      </a-select-option>
-                   </a-select>
+                  <a-select
+                    v-model:value="element.variant_id"
+                    placeholder="All Variants"
+                    size="small"
+                    style="width: 100%"
+                    allowClear
+                    @change="(val) => handleAssignVariant(element.image_id, val)"
+                  >
+                    <a-select-option
+                      v-for="v in productStore.currentProduct?.variants || []"
+                      :key="v.variant_id"
+                      :value="v.variant_id"
+                    >
+                      {{ v.sku }} - {{ v.name }}
+                    </a-select-option>
+                  </a-select>
                 </div>
 
                 <div class="actions">
@@ -212,26 +230,26 @@
     </a-spin>
 
     <a-modal v-model:open="variantModalOpen" title="Manage Variant" @ok="handleSaveVariant">
-       <a-form layout="vertical">
-          <a-form-item label="Variant Name (e.g. Red, XL)">
-             <a-input v-model:value="variantForm.name" />
-          </a-form-item>
-          <a-form-item label="SKU">
-             <a-input v-model:value="variantForm.sku" />
-          </a-form-item>
-          <a-row :gutter="16">
-            <a-col :span="12">
-               <a-form-item label="Price">
-                  <a-input-number v-model:value="variantForm.price" style="width: 100%" />
-               </a-form-item>
-            </a-col>
-            <a-col :span="12">
-               <a-form-item label="Stock">
-                  <a-input-number v-model:value="variantForm.stock_quantity" style="width: 100%" />
-               </a-form-item>
-            </a-col>
-          </a-row>
-       </a-form>
+      <a-form layout="vertical">
+        <a-form-item label="Variant Name (e.g. Red, XL)">
+          <a-input v-model:value="variantForm.name" />
+        </a-form-item>
+        <a-form-item label="SKU">
+          <a-input v-model:value="variantForm.sku" />
+        </a-form-item>
+        <a-row :gutter="16">
+          <a-col :span="12">
+            <a-form-item label="Price">
+              <a-input-number v-model:value="variantForm.price" style="width: 100%" />
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
+            <a-form-item label="Stock">
+              <a-input-number v-model:value="variantForm.stock_quantity" style="width: 100%" />
+            </a-form-item>
+          </a-col>
+        </a-row>
+      </a-form>
     </a-modal>
   </div>
 </template>
@@ -247,7 +265,8 @@ import {
   PlusOutlined, InboxOutlined, StarOutlined, StarFilled, DeleteOutlined
 } from '@ant-design/icons-vue';
 import RichTextEditor from '@/components/RichTextEditor.vue';
-import draggable from 'vuedraggable'; // --- IMPORT DRAGGABLE ---
+import draggable from 'vuedraggable';
+import { dateUtils } from '@/utils/date'; // <--- ADDED: Global Date Utils
 
 const route = useRoute();
 const router = useRouter();
@@ -258,7 +277,7 @@ const isEditMode = computed(() => route.params.id !== 'new');
 const activeTab = ref('general');
 const saving = ref(false);
 const urlInput = ref('');
-const localImages = ref([]); // --- LOCAL STATE FOR DRAG & DROP ---
+const localImages = ref([]);
 
 // Form State (General)
 const formState = reactive({
@@ -291,7 +310,6 @@ const populateForm = (p) => {
   formState.name = p.name;
   formState.is_active = p.is_active;
 
-  // Robust Description Parsing
   if (typeof p.description === 'string') {
      try {
        formState.description = JSON.parse(p.description);
@@ -314,21 +332,17 @@ const populateForm = (p) => {
   }
 };
 
-// Add the Toggle Handler
 const handleToggleStatus = async () => {
   try {
     if (formState.is_active) {
-      // Currently Active -> Deactivate
       await productApi.deactivateProduct(route.params.id);
       message.success('Product deactivated');
-      formState.is_active = false; // Update local state
+      formState.is_active = false;
     } else {
-      // Currently Inactive -> Reactivate
       await productApi.reactivateProduct(route.params.id);
       message.success('Product is now active');
-      formState.is_active = true; // Update local state
+      formState.is_active = true;
     }
-    // Refresh data to be safe
     await productStore.fetchProductDetail(route.params.id);
   } catch (err) {
     message.error('Failed to change status');
@@ -343,7 +357,6 @@ const handleToggleVariantStatus = async (record) => {
     try {
         await action(record.variant_id);
         message.success(`Variant ${record.is_active ? 'deactivated' : 'reactivated'}.`);
-        // Refresh the product details to update the table status
         await productStore.fetchProductDetail(route.params.id);
     } catch (e) {
         message.error('Failed to change variant status.');
@@ -364,7 +377,6 @@ const resetForm = () => {
   localImages.value = [];
 };
 
-// --- LIFECYCLE ---
 onMounted(async () => {
   await categoryStore.fetchTree();
   if (isEditMode.value) {
@@ -375,8 +387,6 @@ onMounted(async () => {
   }
 });
 
-// --- WATCHERS ---
-// Handle Route Changes (New vs Edit)
 watch(
   () => route.params.id,
   async (newId) => {
@@ -391,12 +401,10 @@ watch(
   }
 );
 
-// Sync Local Images with Store (Deep Watch)
 watch(
   () => productStore.currentProduct?.images,
   (newImages) => {
     if (newImages) {
-      // Deep copy to break reference with store, preventing mutation warnings during drag
       localImages.value = JSON.parse(JSON.stringify(newImages));
     } else {
       localImages.value = [];
@@ -405,11 +413,10 @@ watch(
   { immediate: true, deep: true }
 );
 
-// --- GENERAL ACTIONS ---
 const handleSaveGeneral = async () => {
   saving.value = true;
   const payload = { ...formState };
-  payload.description = formState.description; // Send as Array
+  payload.description = formState.description;
 
   let resultId;
   if (isEditMode.value) {
@@ -426,7 +433,6 @@ const handleSaveGeneral = async () => {
   saving.value = false;
 };
 
-// --- VARIANT ACTIONS ---
 const openVariantModal = (record) => {
   if (record) {
     Object.assign(variantForm, record, { id: record.variant_id });
@@ -457,7 +463,6 @@ const handleDeleteVariant = async (id) => {
   await productStore.fetchProductDetail(route.params.id);
 };
 
-// --- IMAGE ACTIONS ---
 const getImageUrl = (url) => url || '';
 
 const handleFileUpload = async ({ file, onSuccess, onError }) => {
@@ -473,13 +478,9 @@ const handleFileUpload = async ({ file, onSuccess, onError }) => {
   }
 };
 
-// --- FIXED URL UPLOAD ---
 const handleUrlUpload = async () => {
   if (!urlInput.value) return;
   try {
-    // USE NEW API METHOD TO ENSURE JSON HEADER
-    // If you haven't created this method in api/product.js yet,
-    // ensure you are NOT sending this to a multipart/form-data endpoint.
     await productApi.uploadImageUrl(route.params.id, urlInput.value);
 
     message.success('Image added');
@@ -501,7 +502,6 @@ const handleDeleteImage = async (imageId) => {
   await productStore.refreshImages(route.params.id);
 };
 
-// --- NEW: REORDER & ASSIGNMENT ---
 const handleReorder = async () => {
   const imageIds = localImages.value.map(img => img.image_id);
   try {
@@ -539,7 +539,7 @@ const handleAssignVariant = async (imageId, variantId) => {
   border: 1px solid #eee;
   border-radius: 8px;
   overflow: hidden;
-  height: 230px; /* Taller to fit select box */
+  height: 230px;
   display: flex;
   flex-direction: column;
   background: white;
@@ -550,7 +550,6 @@ const handleAssignVariant = async (imageId, variantId) => {
 }
 .image-card.is-thumbnail { border: 2px solid #1890ff; }
 
-/* Draggable Ghost (The empty space where you drop) */
 .ghost {
   opacity: 0.5;
   background: #e6f7ff;
@@ -591,4 +590,10 @@ const handleAssignVariant = async (imageId, variantId) => {
 .star-icon:hover { color: #faad14; }
 .star-icon.active { color: #faad14; }
 .delete-icon:hover { color: #ff4d4f; }
+
+/* ADDED FOR TIMELINE CARD */
+.mt-4 { margin-top: 16px; }
+.timeline-card p { margin-bottom: 8px; }
+.timeline-card strong { color: #555; }
+.text-secondary { color: #8c8c8c; font-size: 12px; margin-left: 4px; }
 </style>
