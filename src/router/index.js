@@ -7,6 +7,7 @@ import ProductEditor from '../views/product/ProductEditor.vue';
 import OrderList from '../views/order/OrderList.vue';
 import OrderDetails from '../views/order/OrderDetails.vue';
 import CouponList from '../views/promotion/CouponList.vue';
+import UserList from '../views/user/UserList.vue';
 
 const routes = [
   { path: '/login', component: Login },
@@ -38,6 +39,11 @@ const routes = [
   {
     path: '/promotions',
     component: CouponList,
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/customers',
+    component: () => UserList,
     meta: { requiresAuth: true }
   }
 ];

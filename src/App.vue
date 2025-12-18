@@ -20,6 +20,9 @@
           <a-menu-item key="promotions" @click="$router.push('/promotions')">
             Promotions
           </a-menu-item>
+          <a-menu-item key="promotions" @click="$router.push('/customers')">
+            Customer Manager
+          </a-menu-item>
           <a-menu-item key="logout" @click="handleLogout" class="logout-item">
             Logout
           </a-menu-item>
@@ -52,6 +55,7 @@ const currentRouteKey = computed(() => {
   if (route.path.startsWith('/products')) return 'products';
   if (route.path.startsWith('/orders')) return 'orders';
   if (route.path.startsWith('/promotions')) return 'promotions';
+  if (route.path.startsWith('/customers')) return 'customers';
   return 'categories';
 });
 

@@ -30,9 +30,25 @@
           </template>
 
           <template v-if="column.key === 'action'">
-            <a-popconfirm title="Are you sure you want to delete this coupon?" @confirm="couponStore.deleteCoupon(record.coupon_id)">
+          <a-popconfirm
+              :title="`Are you sure you want to ${record.is_active ? 'deactivate' : 'reactivate'} this coupon?`"
+              :ok-text="record.is_active ? 'Deactivate' : 'Activate'"
+              :ok-button-props="{ danger: record.is_active }"
+              @confirm="couponStore.toggleCouponStatus(record)"
+          >
+              <a-button type="link" :danger="record.is_active" size="small">
+              {{ record.is_active ? 'Deactivate' : 'Activate' }}
+              </a-button>
+          </a-popconfirm>
+
+          <a-divider type="vertical" />
+
+          <a-popconfirm 
+              title="Are you sure you want to delete this coupon permanently?" 
+              @confirm="couponStore.deleteCoupon(record.coupon_id)"
+          >
               <a-button type="link" danger size="small">Delete</a-button>
-            </a-popconfirm>
+          </a-popconfirm>
           </template>
         </template>
       </a-table>

@@ -17,6 +17,18 @@ export const useCouponStore = defineStore('coupon', {
                 this.loading = false;
             }
         },
+
+        async toggleCouponStatus(record) {
+            const newStatus = !record.is_active;
+            try {
+                await couponApi.update(record.coupon_id, { is_active: newStatus });
+                message.success(`Coupon ${newStatus ? 'activated' : 'deactivated'} successfully`);
+                await this.fetchCoupons(); // Refresh list
+            } catch (err) {
+                message.error('Failed to update coupon status');
+            }
+        },
+
         async deleteCoupon(id) {
             try {
                 await couponApi.delete(id);
