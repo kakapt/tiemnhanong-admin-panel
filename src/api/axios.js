@@ -1,9 +1,9 @@
 import axios from 'axios';
 
 const instance = axios.create({
-    baseURL: 'http://localhost:3000/api/v1',
+    baseURL: 'http://localhost:3000',
     timeout: 10000,
-    withCredentials: true // <--- CRITICAL: Allows sending cookies (Refresh Token)
+    withCredentials: true
 });
 
 // Request Interceptor: Attach Access Token

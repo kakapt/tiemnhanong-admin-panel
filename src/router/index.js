@@ -1,49 +1,50 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import Login from '../views/auth/Login.vue';
-import CategoryManager from '../views/category/CategoryManager.vue';
-import ProductList from '../views/product/ProductList.vue';
-import ProductEditor from '../views/product/ProductEditor.vue';
-import OrderList from '../views/order/OrderList.vue';
-import OrderDetails from '../views/order/OrderDetails.vue';
-import CouponList from '../views/promotion/CouponList.vue';
-import UserList from '../views/user/UserList.vue';
 
 const routes = [
   { path: '/login', component: Login },
+
+  // Dynamic Imports (Lazy Loading)
+  // These components will be split into separate .js files
   {
     path: '/',
-    component: CategoryManager, // We will make this the home for now
+    component: () => import('../views/category/CategoryManager.vue'),
     meta: { requiresAuth: true }
   },
   {
     path: '/products',
-    component: ProductList,
+    component: () => import('../views/product/ProductList.vue'),
     meta: { requiresAuth: true }
   },
   {
-    path: '/products/:id', // Matches UUIDs and the literal string "new"
-    component: ProductEditor,
+    path: '/products/:id',
+    component: () => import('../views/product/ProductEditor.vue'),
     meta: { requiresAuth: true }
   },
   {
     path: '/orders',
-    component: OrderList,
+    component: () => import('../views/order/OrderList.vue'),
     meta: { requiresAuth: true }
   },
   {
     path: '/orders/:id',
-    component: OrderDetails,
+    component: () => import('../views/order/OrderDetails.vue'),
     meta: { requiresAuth: true }
   },
   {
     path: '/promotions',
-    component: CouponList,
+    component: () => import('../views/promotion/CouponList.vue'),
     meta: { requiresAuth: true }
   },
   {
     path: '/customers',
-    component: () => UserList,
+    component: () => import('../views/user/UserList.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/inventories',
+    component: () => import('../views/inventory/InventoryList.vue'),
     meta: { requiresAuth: true }
   }
 ];

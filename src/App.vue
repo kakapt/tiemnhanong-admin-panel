@@ -20,9 +20,15 @@
           <a-menu-item key="promotions" @click="$router.push('/promotions')">
             Promotions
           </a-menu-item>
-          <a-menu-item key="promotions" @click="$router.push('/customers')">
+          <a-menu-item key="customers" @click="$router.push('/customers')">
             Customer Manager
           </a-menu-item>
+          <a-menu-item key="inventories" @click="$router.push('/inventories')">
+            Inventory Manager
+          </a-menu-item>
+
+          <div style="flex: 1"></div>
+
           <a-menu-item key="logout" @click="handleLogout" class="logout-item">
             Logout
           </a-menu-item>
@@ -47,16 +53,22 @@ const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
 
-// Detect if we are on the login page to hide the sidebar
 const isLoginPage = computed(() => route.path === '/login');
 
-// Highlight the correct menu item based on the URL
+/**
+ * Logic: Matches the URL path to the menu keys.
+ * Using startsWith allows sub-routes (e.g. /products/new) to keep
+ * the main "products" sidebar item active.
+ */
 const currentRouteKey = computed(() => {
-  if (route.path.startsWith('/products')) return 'products';
-  if (route.path.startsWith('/orders')) return 'orders';
-  if (route.path.startsWith('/promotions')) return 'promotions';
-  if (route.path.startsWith('/customers')) return 'customers';
-  return 'categories';
+  const path = route.path;
+  if (path === '/') return 'categories'; // Strict match for home
+  if (path.startsWith('/products')) return 'products';
+  if (path.startsWith('/orders')) return 'orders';
+  if (path.startsWith('/promotions')) return 'promotions';
+  if (path.startsWith('/customers')) return 'customers';
+  if (path.startsWith('/inventories')) return 'inventories';
+  return '';
 });
 
 const handleLogout = () => {
@@ -81,6 +93,13 @@ body { margin: 0; padding: 0; background: #f0f2f5; }
   flex-shrink: 0;
 }
 
+/* Ensure the Menu takes up the sidebar height to allow flex logout */
+.sidebar .ant-menu {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
 .logo {
   height: 64px;
   line-height: 64px;
@@ -97,6 +116,13 @@ body { margin: 0; padding: 0; background: #f0f2f5; }
   overflow-y: auto;
 }
 
-/* Push logout to bottom (optional) */
-.logout-item { margin-top: auto; }
+/* Styles for the Bottom Logout */
+.logout-item {
+  margin-top: auto !important;
+  background-color: rgba(255, 77, 79, 0.1);
+}
+.logout-item:hover {
+  background-color: #ff4d4f !important;
+  color: white !important;
+}
 </style>
