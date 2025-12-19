@@ -2,7 +2,6 @@
   lib,
   config,
   dream2nix,
-  backendUrl,
   ...
 }: {
   imports = [
@@ -23,7 +22,7 @@
   };
 
   env = {
-      VITE_API_URL = backendUrl;
+      VITE_API_URL = "http://api.domain.com:8080";
       NODE_ENV = "production";
   };
 
