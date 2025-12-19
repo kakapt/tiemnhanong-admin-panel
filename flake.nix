@@ -10,6 +10,7 @@
     self,
     dream2nix,
     nixpkgs,
+    ...
   }: let
     eachSystem = nixpkgs.lib.genAttrs [
       "aarch64-darwin"
@@ -26,6 +27,7 @@
             packageSets.nixpkgs = pkgs;
             modules = [
             ./default.nix
+            { inherit backendUrl; }
             {
                 paths.projectRoot = ./.;
                 paths.projectRootFile = "flake.nix";
