@@ -22,7 +22,7 @@
   };
 
   env = {
-      VITE_API_URL = "http://api.domain.com:8080";
+      VITE_API_URL = "https://api.kakapt.xyz";
       NODE_ENV = "production";
   };
 
