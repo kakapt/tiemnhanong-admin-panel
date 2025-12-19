@@ -42,6 +42,12 @@ export default {
             return axios.post(`/products/${productId}/images`, payload);
         }
     },
+
+    // ADD THIS FUNCTION:
+    uploadImageUrl(productId, url) {
+        return axios.post(`/products/${productId}/images`, { urls: [url] });
+    },
+
     reorderImages(productId, imageIds) {
         return axios.put(`/products/${productId}/images/reorder`, { imageIds });
     },
