@@ -21,6 +21,11 @@
       ;
   };
 
+  env = {
+      VITE_API_URL = config.backendUrl;
+      NODE_ENV = "production";
+  };
+
   nodejs-package-lock-v3 = {
     packageLockFile = "${config.mkDerivation.src}/package-lock.json";
   };
