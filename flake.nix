@@ -7,6 +7,7 @@
   };
 
   outputs = { self, dream2nix, nixpkgs, ... }:
+
     let
       eachSystem = nixpkgs.lib.genAttrs [
         "aarch64-darwin"
@@ -17,31 +18,32 @@
     in
     {
       packages = eachSystem (system: let
-          pkgs = nixpkgs.legacyPackages.${system};
+        pkgs = nixpkgs.legacyPackages.${system};
       in
-        # Return a function that takes backendUrl
+        # The value for this system is now a function that takes backendUrl
         backendUrl: let
-            rawPackage = dream2nix.lib.evalModules {
-                packageSets.nixpkgs = pkgs;
-                modules = [
-                  ./default.nix
-                  { inherit backendUrl; }
-                  {
-                    paths.projectRoot = ./.;
-                    paths.projectRootFile = "flake.nix";
-                    paths.package = ./.;
-                  }
-                ];
-            };
+          rawPackage = dream2nix.lib.evalModules {
+            packageSets.nixpkgs = pkgs;
+            modules = [
+              ./default.nix
+              { inherit backendUrl; }  # comes from the function argument
+              {
+                paths.projectRoot = ./.;
+                paths.projectRootFile = "flake.nix";
+                paths.package = ./.;
+              }
+            ];
+          };
 
-            pkgName = rawPackage.config.name;
+          pkgName = rawPackage.config.name;
         in
         {
           default = pkgs.runCommand "${pkgName}-static" {} ''
-              mkdir -p $out
-              cp -r ${rawPackage}/lib/node_modules/${pkgName}/dist/* $out/
+            mkdir -p $out
+            cp -r ${rawPackage}/lib/node_modules/${pkgName}/dist/* $out/
           '';
           debug = rawPackage;
         }
-    ));
+      ));
+    };
 }
