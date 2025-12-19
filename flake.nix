@@ -44,5 +44,5 @@
         '';
         debug = rawPackage;
       });
-    });
+    }
 }
