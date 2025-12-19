@@ -6,8 +6,6 @@ const instance = axios.create({
     withCredentials: true
 });
 
-console.log("API URL:", import.meta.env.VITE_API_URL);
-
 // Request Interceptor: Attach Access Token
 instance.interceptors.request.use(config => {
     const token = localStorage.getItem('token');
