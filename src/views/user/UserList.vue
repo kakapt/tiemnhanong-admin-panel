@@ -1,10 +1,10 @@
 <template>
   <div class="user-list">
-    <a-card title="Customer Management" :bordered="false">
+    <a-card title="Quản lý khách hàng" :bordered="false">
       <template #extra>
         <a-input-search
           v-model:value="userStore.params.search"
-          placeholder="Search name, phone, or email..."
+          placeholder="Tìm theo tên, số điện thoại hoặc email..."
           style="width: 300px"
           @search="userStore.setSearch"
         />
@@ -31,39 +31,39 @@
       
         <template v-if="column.key === 'pay_later'">
           <a-tag :color="record.is_pay_later_approved ? 'green' : 'orange'">
-            {{ record.is_pay_later_approved ? 'Approved' : 'Not Approved' }}
+            {{ record.is_pay_later_approved ? 'Đã duyệt' : 'Chưa duyệt' }}
           </a-tag>
         </template>
       
         <template v-if="column.key === 'status'">
-          <a-badge :status="record.is_locked ? 'error' : 'success'" :text="record.is_locked ? 'Locked' : 'Active'" />
+          <a-badge :status="record.is_locked ? 'error' : 'success'" :text="record.is_locked ? 'Đã khóa' : 'Hoạt động'" />
         </template>
       
         <template v-if="column.key === 'action'">
           <a-button type="link" size="small" @click="openDetails(record)">
-            Details & Credit
+            Chi tiết & Tín dụng
           </a-button>
           <a-divider type="vertical" />
 
               <a-popconfirm
-    :title="`Are you sure you want to ${record.is_locked ? 'unlock' : 'lock'} this account?`"
-    :ok-text="record.is_locked ? 'Unlock' : 'Lock'"
+    :title="`Bạn có chắc muốn ${record.is_locked ? 'mở khóa' : 'khóa'} tài khoản này?`"
+    :ok-text="record.is_locked ? 'Mở khóa' : 'Khóa'"
     :ok-button-props="{ danger: !record.is_locked }"
     @confirm="userStore.toggleUserLock(record)"
   >
     <a-button type="link" :danger="!record.is_locked" size="small">
-      {{ record.is_locked ? 'Unlock Account' : 'Lock Account' }}
+      {{ record.is_locked ? 'Mở khóa' : 'Khóa tài khoản' }}
     </a-button>
   </a-popconfirm>
 
   <a-divider type="vertical" />
 
           <a-popconfirm
-            :title="`Are you sure you want to ${record.is_pay_later_approved ? 'disable' : 'approve'} Pay Later?`"
+            :title="`Bạn có chắc muốn ${record.is_pay_later_approved ? 'tắt' : 'bật'} Mua trước trả sau?`"
             @confirm="userStore.togglePayLater(record)"
           >
             <a-button type="link" :danger="record.is_pay_later_approved" size="small">
-              {{ record.is_pay_later_approved ? 'Disable' : 'Approve' }}
+              {{ record.is_pay_later_approved ? 'Tắt' : 'Duyệt' }}
             </a-button>
           </a-popconfirm>
         </template>
@@ -84,12 +84,12 @@ const userStore = useUserStore();
 const detailDrawer = ref(null);
 
 const columns = [
-  { title: 'Name', dataIndex: 'name', key: 'name' },
-  { title: 'Email/Phone', key: 'contact', customRender: ({ record }) => `${record.email}\n${record.phone_number}` },
-  { title: 'Balance', key: 'balance' },
-  { title: 'Pay Later', key: 'pay_later' },
-  { title: 'Account', key: 'status' },
-  { title: 'Actions', key: 'action' }
+  { title: 'Tên', dataIndex: 'name', key: 'name' },
+  { title: 'Email/Điện thoại', key: 'contact', customRender: ({ record }) => `${record.email}\n${record.phone_number}` },
+  { title: 'Số dư', key: 'balance' },
+  { title: 'Trả sau', key: 'pay_later' },
+  { title: 'Tài khoản', key: 'status' },
+  { title: 'Thao tác', key: 'action' }
 ];
 
 const formatCurrency = (val) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(val);

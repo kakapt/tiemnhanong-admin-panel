@@ -1,9 +1,9 @@
 <template>
   <div class="category-manager">
-    <a-card title="Category Management" :bordered="false">
+    <a-card title="Quản lý danh mục" :bordered="false">
       <template #extra>
         <a-button type="primary" @click="openCreateModal(null)">
-          <plus-outlined /> Add Root Category
+          <plus-outlined /> Thêm danh mục gốc
         </a-button>
       </template>
 
@@ -20,7 +20,7 @@
               <span class="node-title">{{ node.title }}</span>
 
               <div class="node-actions">
-                <a-tooltip title="Add Sub-category">
+                <a-tooltip title="Thêm danh mục con">
                   <a-button
                     type="text"
                     size="small"
@@ -30,7 +30,7 @@
                   </a-button>
                 </a-tooltip>
 
-                <a-tooltip title="Rename">
+                <a-tooltip title="Đổi tên">
                   <a-button
                     type="text"
                     size="small"
@@ -41,11 +41,11 @@
                 </a-tooltip>
 
                 <a-popconfirm
-                  title="Delete this category?"
-                  description="This action cannot be undone."
+                  title="Xóa danh mục này?"
+                  description="Hành động này không thể hoàn tác."
                   @confirm="handleDelete(node.key)"
-                  ok-text="Yes"
-                  cancel-text="No"
+                  ok-text="Có"
+                  cancel-text="Không"
                 >
                   <a-button type="text" danger size="small" @click.stop>
                     <delete-outlined />
@@ -56,25 +56,25 @@
           </template>
         </a-tree>
 
-        <a-empty v-else description="No categories found" />
+        <a-empty v-else description="Không có danh mục nào" />
       </a-spin>
     </a-card>
 
     <a-modal
       v-model:open="modalVisible"
-      :title="isEditMode ? 'Rename Category' : 'Create Category'"
+      :title="isEditMode ? 'Đổi tên danh mục' : 'Tạo danh mục'"
       @ok="handleModalOk"
       :confirmLoading="submitting"
     >
       <a-form layout="vertical">
-        <a-form-item label="Parent Category" v-if="!isEditMode && parentCategory">
+        <a-form-item label="Danh mục cha" v-if="!isEditMode && parentCategory">
           <a-input :value="parentCategory.title" disabled />
         </a-form-item>
 
-        <a-form-item label="Category Name" required>
+        <a-form-item label="Tên danh mục" required>
           <a-input
             v-model:value="formState.name"
-            placeholder="e.g. Organic Fertilizers"
+            placeholder="VD: Phân hữu cơ"
             @pressEnter="handleModalOk"
             ref="nameInput"
           />

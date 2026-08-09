@@ -1,19 +1,19 @@
 <template>
   <div class="product-editor">
     <a-page-header
-      :title="isEditMode ? 'Edit Product' : 'New Product'"
+      :title="isEditMode ? 'Chỉnh sửa sản phẩm' : 'Sản phẩm mới'"
       @back="$router.push('/products')"
     >
       <template #extra>
         <template v-if="isEditMode">
           <a-popconfirm
             v-if="formState.is_active"
-            title="Stop selling this product?"
-            ok-text="Deactivate"
-            cancel-text="Cancel"
+            title="Ngừng bán sản phẩm này?"
+            ok-text="Ngừng bán"
+            cancel-text="Hủy"
             @confirm="handleToggleStatus"
           >
-            <a-button danger>Deactivate</a-button>
+            <a-button danger>Ngừng bán</a-button>
           </a-popconfirm>
 
           <a-button
@@ -22,19 +22,19 @@
             ghost
             @click="handleToggleStatus"
           >
-            Activate Product
+            Kích hoạt sản phẩm
           </a-button>
         </template>
 
         <a-button @click="handleSaveGeneral" type="primary" :loading="saving">
-          Save General Info
+          Lưu
         </a-button>
       </template>
 
       <template #tags>
         <template v-if="isEditMode">
-          <a-tag v-if="formState.is_active" color="green">Active</a-tag>
-          <a-tag v-else color="red">Inactive</a-tag>
+          <a-tag v-if="formState.is_active" color="green">Đang bán</a-tag>
+          <a-tag v-else color="red">Ngừng bán</a-tag>
         </template>
       </template>
     </a-page-header>
@@ -42,48 +42,48 @@
     <a-spin :spinning="productStore.loading">
       <a-tabs v-model:activeKey="activeTab">
 
-        <a-tab-pane key="general" tab="General Info">
+        <a-tab-pane key="general" tab="Thông tin chung">
           <a-form layout="vertical" :model="formState">
             <a-row :gutter="16">
               <a-col :span="16">
-                <a-form-item label="Product Name" required>
+                <a-form-item label="Tên sản phẩm" required>
                   <a-input v-model:value="formState.name" />
                 </a-form-item>
 
-                <a-form-item label="Description">
+                <a-form-item label="Mô tả">
                   <RichTextEditor v-model="formState.description" />
                 </a-form-item>
               </a-col>
 
               <a-col :span="8">
-                <a-form-item label="Brand">
-                  <a-select v-model:value="formState.brand_id" placeholder="Select Brand">
+                <a-form-item label="Thương hiệu">
+                  <a-select v-model:value="formState.brand_id" placeholder="Chọn thương hiệu">
                   </a-select>
                 </a-form-item>
 
-                <a-form-item label="Category">
+                <a-form-item label="Danh mục">
                   <a-tree-select
                     v-model:value="formState.category_ids"
                     :tree-data="categoryStore.treeData"
                     multiple
                     tree-checkable
-                    placeholder="Select Categories"
+                    placeholder="Chọn danh mục"
                   />
                 </a-form-item>
 
                 <a-card
                   v-if="isEditMode && productStore.currentProduct"
-                  title="Product Timeline"
+                  title="Dòng thời gian sản phẩm"
                   :bordered="false"
                   class="mt-4 timeline-card"
                 >
                   <p>
-                    <strong>Created:</strong><br />
+                    <strong>Ngày tạo:</strong><br />
                     {{ dateUtils.formatStandard(productStore.currentProduct.created_at) }}
                     <span class="text-secondary">({{ dateUtils.formatRelative(productStore.currentProduct.created_at) }})</span>
                   </p>
                   <p>
-                    <strong>Last Modified:</strong><br />
+                    <strong>Chỉnh sửa lần cuối:</strong><br />
                     <a-tooltip :title="dateUtils.formatFull(productStore.currentProduct.updated_at)">
                       <span>{{ dateUtils.formatRelative(productStore.currentProduct.updated_at) }}</span>
                     </a-tooltip>
@@ -92,21 +92,21 @@
 
                 <a-divider />
 
-                <a-form-item label="Product Type">
+                <a-form-item label="Loại sản phẩm">
                   <a-switch
                     v-model:checked="formState.has_variants"
-                    checked-children="Variants"
-                    un-checked-children="Simple"
+                    checked-children="Có biến thể"
+                    un-checked-children="Đơn giản"
                     :disabled="isEditMode"
                   />
-                  <div class="tip">Cannot change type after creation</div>
+                  <div class="tip">Không thể đổi loại sau khi tạo</div>
                 </a-form-item>
 
                 <div v-if="!formState.has_variants" class="simple-fields">
-                  <a-form-item label="Price" required>
+                  <a-form-item label="Giá" required>
                     <a-input-number v-model:value="formState.price" style="width: 100%" />
                   </a-form-item>
-                  <a-form-item label="Stock" required>
+                  <a-form-item label="Tồn kho" required>
                     <a-input-number v-model:value="formState.stock_quantity" style="width: 100%" />
                   </a-form-item>
                   <a-form-item label="SKU">
@@ -118,10 +118,10 @@
           </a-form>
         </a-tab-pane>
 
-        <a-tab-pane key="variants" tab="Variants" :disabled="!isEditMode || !formState.has_variants">
+        <a-tab-pane key="variants" tab="Biến thể" :disabled="!isEditMode || !formState.has_variants">
           <div class="mb-4">
             <a-button type="dashed" block @click="openVariantModal(null)">
-              <plus-outlined /> Add Variant
+              <plus-outlined /> Thêm biến thể
             </a-button>
           </div>
           <a-table
@@ -133,33 +133,33 @@
             <template #bodyCell="{ column, record }">
               <template v-if="column.key === 'is_active'">
                 <a-tag :color="record.is_active ? 'green' : 'red'">
-                  {{ record.is_active ? 'Active' : 'Inactive' }}
+                  {{ record.is_active ? 'Hoạt động' : 'Ngừng hoạt động' }}
                 </a-tag>
               </template>
 
               <template v-else-if="column.key === 'action'">
-                <a-button type="link" @click="openVariantModal(record)">Edit</a-button>
+                <a-button type="link" @click="openVariantModal(record)">Sửa</a-button>
 
                 <a-popconfirm
-                  :title="`Are you sure you want to ${record.is_active ? 'deactivate' : 'reactivate'} ${record.name}?`"
-                  :ok-text="record.is_active ? 'Deactivate' : 'Activate'"
+                  :title="`Bạn có chắc muốn ${record.is_active ? 'ngừng hoạt động' : 'kích hoạt'} ${record.name}?`"
+                  :ok-text="record.is_active ? 'Ngừng hoạt động' : 'Kích hoạt'"
                   :ok-button-props="{ danger: record.is_active }"
                   @confirm="handleToggleVariantStatus(record)"
                 >
                   <a-button type="link" :danger="record.is_active" size="small">
-                    {{ record.is_active ? 'Deactivate' : 'Activate' }}
+                    {{ record.is_active ? 'Ngừng hoạt động' : 'Kích hoạt' }}
                   </a-button>
                 </a-popconfirm>
 
-                <a-popconfirm title="Delete?" @confirm="handleDeleteVariant(record.variant_id)">
-                  <a-button type="link" danger size="small">Delete</a-button>
+                <a-popconfirm title="Xóa?" @confirm="handleDeleteVariant(record.variant_id)">
+                  <a-button type="link" danger size="small">Xóa</a-button>
                 </a-popconfirm>
               </template>
             </template>
           </a-table>
         </a-tab-pane>
 
-        <a-tab-pane key="images" tab="Images" :disabled="!isEditMode">
+        <a-tab-pane key="images" tab="Hình ảnh" :disabled="!isEditMode">
           <div class="upload-area">
             <a-upload-dragger
               :customRequest="handleFileUpload"
@@ -167,14 +167,14 @@
               :showUploadList="false"
             >
               <p class="ant-upload-drag-icon"><inbox-outlined /></p>
-              <p class="ant-upload-text">Click or drag files to upload</p>
+              <p class="ant-upload-text">Nhấp hoặc kéo thả tệp để tải lên</p>
             </a-upload-dragger>
 
             <div class="url-upload">
               <a-input-search
                 v-model:value="urlInput"
-                placeholder="Or paste image URL"
-                enter-button="Add URL"
+                placeholder="Hoặc dán URL hình ảnh"
+                enter-button="Thêm URL"
                 @search="handleUrlUpload"
               />
             </div>
@@ -197,7 +197,7 @@
                 <div class="variant-select">
                   <a-select
                     v-model:value="element.variant_id"
-                    placeholder="All Variants"
+                    placeholder="Tất cả biến thể"
                     size="small"
                     style="width: 100%"
                     allowClear
@@ -214,7 +214,7 @@
                 </div>
 
                 <div class="actions">
-                  <a-tooltip title="Set as Thumbnail">
+                  <a-tooltip title="Đặt làm ảnh đại diện">
                     <star-filled v-if="element.is_thumbnail" class="star-icon active" />
                     <star-outlined v-else class="star-icon" @click="handleSetThumbnail(element.image_id)" />
                   </a-tooltip>
@@ -229,9 +229,9 @@
       </a-tabs>
     </a-spin>
 
-    <a-modal v-model:open="variantModalOpen" title="Manage Variant" @ok="handleSaveVariant">
+    <a-modal v-model:open="variantModalOpen" title="Quản lý biến thể" @ok="handleSaveVariant">
       <a-form layout="vertical">
-        <a-form-item label="Variant Name (e.g. Red, XL)">
+        <a-form-item label="Tên biến thể (VD: Đỏ, XL)">
           <a-input v-model:value="variantForm.name" />
         </a-form-item>
         <a-form-item label="SKU">
@@ -239,12 +239,12 @@
         </a-form-item>
         <a-row :gutter="16">
           <a-col :span="12">
-            <a-form-item label="Price">
+            <a-form-item label="Giá">
               <a-input-number v-model:value="variantForm.price" style="width: 100%" />
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item label="Stock">
+            <a-form-item label="Tồn kho">
               <a-input-number v-model:value="variantForm.stock_quantity" style="width: 100%" />
             </a-form-item>
           </a-col>
@@ -298,11 +298,11 @@ const variantModalOpen = ref(false);
 const variantForm = reactive({ id: null, name: '', sku: '', price: 0, stock_quantity: 0 });
 const variantColumns = [
   { title: 'SKU', dataIndex: 'sku', key: 'sku' },
-  { title: 'Name', dataIndex: 'name', key: 'name' },
-  { title: 'Price', dataIndex: 'price', key: 'price' },
-  { title: 'Stock', dataIndex: 'stock_quantity', key: 'stock_quantity' },
-  { title: 'Status', dataIndex: 'is_active', key: 'is_active', width: 90 },
-  { title: 'Action', key: 'action' }
+  { title: 'Tên', dataIndex: 'name', key: 'name' },
+  { title: 'Giá', dataIndex: 'price', key: 'price' },
+  { title: 'Tồn kho', dataIndex: 'stock_quantity', key: 'stock_quantity' },
+  { title: 'Trạng thái', dataIndex: 'is_active', key: 'is_active', width: 90 },
+  { title: 'Thao tác', key: 'action' }
 ];
 
 // Helper: Fill form
@@ -337,16 +337,16 @@ const handleToggleStatus = async () => {
   try {
     if (formState.is_active) {
       await productApi.deactivateProduct(route.params.id);
-      message.success('Product deactivated');
+      message.success('Đã ngừng bán sản phẩm');
       formState.is_active = false;
     } else {
       await productApi.reactivateProduct(route.params.id);
-      message.success('Product is now active');
+      message.success('Sản phẩm đang được bán');
       formState.is_active = true;
     }
     await productStore.fetchProductDetail(route.params.id);
   } catch (err) {
-    message.error('Failed to change status');
+    message.error('Không thể thay đổi trạng thái');
   }
 };
 
@@ -357,10 +357,10 @@ const handleToggleVariantStatus = async (record) => {
 
     try {
         await action(record.variant_id);
-        message.success(`Variant ${record.is_active ? 'deactivated' : 'reactivated'}.`);
+        message.success(`Biến thể đã ${record.is_active ? 'ngừng hoạt động' : 'kích hoạt'}.`);
         await productStore.fetchProductDetail(route.params.id);
     } catch (e) {
-        message.error('Failed to change variant status.');
+        message.error('Không thể thay đổi trạng thái biến thể.');
     }
 };
 
@@ -451,11 +451,11 @@ const handleSaveVariant = async () => {
     } else {
        await productApi.createVariant(route.params.id, payload);
     }
-    message.success('Variant saved');
+    message.success('Đã lưu biến thể');
     variantModalOpen.value = false;
     await productStore.fetchProductDetail(route.params.id);
   } catch(e) {
-    message.error('Failed to save variant');
+    message.error('Không thể lưu biến thể');
   }
 };
 
@@ -471,7 +471,7 @@ const handleFileUpload = async ({ file, onSuccess, onError }) => {
   formData.append('images', file);
   try {
     await productApi.uploadImages(route.params.id, formData);
-    message.success('Uploaded');
+    message.success('Đã tải lên');
     await productStore.refreshImages(route.params.id);
     onSuccess("ok");
   } catch (err) {
@@ -484,12 +484,12 @@ const handleUrlUpload = async () => {
   try {
     await productApi.uploadImageUrl(route.params.id, urlInput.value);
 
-    message.success('Image added');
+    message.success('Đã thêm hình ảnh');
     urlInput.value = '';
     await productStore.refreshImages(route.params.id);
   } catch (err) {
     console.error(err);
-    message.error('Invalid URL or Backend Error');
+    message.error('URL không hợp lệ hoặc lỗi máy chủ');
   }
 };
 
@@ -507,18 +507,18 @@ const handleReorder = async () => {
   const imageIds = localImages.value.map(img => img.image_id);
   try {
     await productApi.reorderImages(route.params.id, imageIds);
-    message.success('Order saved');
+    message.success('Đã lưu thứ tự');
   } catch (err) {
-    message.error('Failed to reorder');
+    message.error('Không thể sắp xếp lại');
   }
 };
 
 const handleAssignVariant = async (imageId, variantId) => {
   try {
     await productApi.assignImageToVariant(route.params.id, imageId, variantId);
-    message.success('Assigned to variant');
+    message.success('Đã gán cho biến thể');
   } catch (err) {
-    message.error('Failed to assign');
+    message.error('Không thể gán');
   }
 };
 </script>

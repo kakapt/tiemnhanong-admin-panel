@@ -1,18 +1,18 @@
 <template>
   <a-modal
     v-model:open="visible"
-    title="Adjust Stock Levels"
+    title="Điều chỉnh tồn kho"
     @ok="handleOk"
     :confirm-loading="submitting"
     destroyOnClose
   >
     <div v-if="item" style="margin-bottom: 16px">
       <a-descriptions :column="1" size="small" bordered>
-        <a-descriptions-item label="Product/Variant">
+        <a-descriptions-item label="Sản phẩm/Biến thể">
           {{ item.product_name }} - {{ item.variant_name }}
         </a-descriptions-item>
-        <a-descriptions-item label="Current Stock">
-          <a-tag color="blue">{{ item.stock_quantity }} units</a-tag>
+        <a-descriptions-item label="Tồn kho hiện tại">
+          <a-tag color="blue">{{ item.stock_quantity }} đơn vị</a-tag>
         </a-descriptions-item>
       </a-descriptions>
     </div>
@@ -20,31 +20,31 @@
     <a-form layout="vertical">
       <a-row :gutter="16">
         <a-col :span="12">
-          <a-form-item label="Action Type">
+          <a-form-item label="Loại thao tác">
             <a-select v-model:value="form.type">
-              <a-select-option value="ADD">Add Stock (+)</a-select-option>
-              <a-select-option value="REMOVE">Remove Stock (-)</a-select-option>
+              <a-select-option value="ADD">Nhập kho (+)</a-select-option>
+              <a-select-option value="REMOVE">Xuất kho (-)</a-select-option>
             </a-select>
           </a-form-item>
         </a-col>
         <a-col :span="12">
-          <a-form-item label="Quantity">
+          <a-form-item label="Số lượng">
             <a-input-number v-model:value="form.amount" :min="1" style="width: 100%" />
           </a-form-item>
         </a-col>
       </a-row>
 
-      <a-form-item label="Reason for Adjustment">
+      <a-form-item label="Lý do điều chỉnh">
         <a-select v-model:value="form.reason">
-          <a-select-option value="RESTOCK">Restock (New Shipment)</a-select-option>
-          <a-select-option value="DAMAGE">Damage / Expired</a-select-option>
-          <a-select-option value="RETURN">Customer Return</a-select-option>
-          <a-select-option value="CORRECTION">Inventory Correction</a-select-option>
+          <a-select-option value="RESTOCK">Nhập hàng (Lô mới)</a-select-option>
+          <a-select-option value="DAMAGE">Hư hỏng / Hết hạn</a-select-option>
+          <a-select-option value="RETURN">Khách trả hàng</a-select-option>
+          <a-select-option value="CORRECTION">Kiểm kê</a-select-option>
         </a-select>
       </a-form-item>
 
-      <a-form-item label="Internal Notes">
-        <a-textarea v-model:value="form.notes" placeholder="Optional: Damage details, PO #, etc." />
+      <a-form-item label="Ghi chú nội bộ">
+        <a-textarea v-model:value="form.notes" placeholder="Tùy chọn: Chi tiết hư hỏng, số PO, v.v." />
       </a-form-item>
     </a-form>
   </a-modal>
@@ -76,7 +76,7 @@ const show = (record) => {
 
 const handleOk = async () => {
   if (!form.amount || form.amount <= 0) {
-    return message.warning('Please enter a valid quantity');
+    return message.warning('Vui lòng nhập số lượng hợp lệ');
   }
 
   submitting.value = true;
@@ -90,7 +90,7 @@ const handleOk = async () => {
       notes: form.notes
     });
 
-    message.success('Inventory updated successfully');
+    message.success('Đã cập nhật tồn kho');
     visible.value = false;
     emit('success');
 
@@ -98,7 +98,7 @@ const handleOk = async () => {
     form.amount = 1;
     form.notes = '';
   } catch (err) {
-    message.error(err.response?.data?.message || 'Failed to update inventory');
+    message.error(err.response?.data?.message || 'Không thể cập nhật tồn kho');
   } finally {
     submitting.value = false;
   }

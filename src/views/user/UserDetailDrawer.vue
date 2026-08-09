@@ -1,22 +1,22 @@
 <template>
   <a-drawer
     v-model:open="visible"
-    title="Customer Details & Credit Management"
+    title="Chi tiết khách hàng & Quản lý tín dụng"
     width="640"
     @close="onClose"
   >
     <a-skeleton :loading="loading">
       <div v-if="userData">
-        <a-descriptions title="General Information" :column="2" bordered>
-          <a-descriptions-item label="Name">{{ userData.name }}</a-descriptions-item>
-          <a-descriptions-item label="Phone">{{ userData.phone_number }}</a-descriptions-item>
+        <a-descriptions title="Thông tin chung" :column="2" bordered>
+          <a-descriptions-item label="Tên">{{ userData.name }}</a-descriptions-item>
+          <a-descriptions-item label="Điện thoại">{{ userData.phone_number }}</a-descriptions-item>
           <a-descriptions-item label="Email" :span="2">{{ userData.email }}</a-descriptions-item>
-          <a-descriptions-item label="Joined">
+          <a-descriptions-item label="Tham gia">
             {{ dateUtils.formatDateTime(userData.created_at) }}
           </a-descriptions-item>
-          <a-descriptions-item label="Verified">
+          <a-descriptions-item label="Đã xác minh">
             <a-tag :color="userData.is_verified ? 'green' : 'orange'">
-              {{ userData.is_verified ? 'Verified' : 'Pending' }}
+              {{ userData.is_verified ? 'Đã xác minh' : 'Chờ xác minh' }}
             </a-tag>
           </a-descriptions-item>
         </a-descriptions>
@@ -25,25 +25,25 @@
 
         <div class="credit-section">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-            <h4 style="margin: 0">Credit Balance</h4>
+            <h4 style="margin: 0">Số dư tín dụng</h4>
             <a-tag color="blue" style="font-size: 16px; padding: 4px 12px;">
               {{ formatCurrency(userData.current_credit_balance) }}
             </a-tag>
           </div>
 
-          <a-card size="small" title="Quick Balance Adjustment" :bordered="true" style="margin-bottom: 24px">
+          <a-card size="small" title="Điều chỉnh số dư nhanh" :bordered="true" style="margin-bottom: 24px">
             <a-form layout="vertical">
               <a-row :gutter="16">
                 <a-col :span="10">
-                  <a-form-item label="Adjustment Type">
+                  <a-form-item label="Loại điều chỉnh">
                     <a-select v-model:value="adjustmentForm.type">
-                      <a-select-option value="TOPUP">Top-up (+)</a-select-option>
-                      <a-select-option value="DEDUCTION">Deduction (-)</a-select-option>
+                      <a-select-option value="TOPUP">Nạp tiền (+)</a-select-option>
+                      <a-select-option value="DEDUCTION">Trừ tiền (-)</a-select-option>
                     </a-select>
                   </a-form-item>
                 </a-col>
                 <a-col :span="14">
-                  <a-form-item label="Amount">
+                  <a-form-item label="Số tiền">
                     <a-input-number
                       v-model:value="adjustmentForm.amount"
                       style="width: 100%"
@@ -54,8 +54,8 @@
                   </a-form-item>
                 </a-col>
               </a-row>
-              <a-form-item label="Notes (Reason)">
-                <a-input v-model:value="adjustmentForm.notes" placeholder="e.g., Refund for order #1002" />
+              <a-form-item label="Ghi chú (Lý do)">
+                <a-input v-model:value="adjustmentForm.notes" placeholder="VD: Hoàn tiền cho đơn #1002" />
               </a-form-item>
               <a-button
                 type="primary"
@@ -63,13 +63,13 @@
                 :loading="submitting"
                 @click="handleAdjustBalance"
               >
-                Apply Adjustment
+                Áp dụng điều chỉnh
               </a-button>
             </a-form>
           </a-card>
         </div>
 
-        <h4>Recent Transactions</h4>
+        <h4>Giao dịch gần đây</h4>
         <a-table
           :columns="transColumns"
           :data-source="transactions"
@@ -115,10 +115,10 @@ const adjustmentForm = reactive({
 });
 
 const transColumns = [
-  { title: 'Date', key: 'date' },
-  { title: 'Type', dataIndex: 'type' },
-  { title: 'Amount', key: 'amount' },
-  { title: 'Note', dataIndex: 'notes', ellipsis: true }
+  { title: 'Ngày', key: 'date' },
+  { title: 'Loại', dataIndex: 'type' },
+  { title: 'Số tiền', key: 'amount' },
+  { title: 'Ghi chú', dataIndex: 'notes', ellipsis: true }
 ];
 
 const show = async (id) => {
@@ -134,19 +134,19 @@ const fetchData = async () => {
     userData.value = data.user;
     transactions.value = data.recent_transactions;
   } catch (err) {
-    message.error('Could not load user data');
+    message.error('Không thể tải dữ liệu khách hàng');
   } finally {
     loading.value = false;
   }
 };
 
 const handleAdjustBalance = async () => {
-  if (adjustmentForm.amount <= 0) return message.warning('Enter a valid amount');
+  if (adjustmentForm.amount <= 0) return message.warning('Nhập số tiền hợp lệ');
 
   submitting.value = true;
   try {
     await userApi.adjustBalance(userId.value, { ...adjustmentForm });
-    message.success('Balance adjusted successfully');
+    message.success('Đã điều chỉnh số dư thành công');
 
     // Reset form
     adjustmentForm.amount = 0;
@@ -155,7 +155,7 @@ const handleAdjustBalance = async () => {
     await fetchData(); // Refresh drawer
     emit('updated'); // Refresh main table
   } catch (err) {
-    message.error(err.response?.data?.message || 'Adjustment failed');
+    message.error(err.response?.data?.message || 'Điều chỉnh thất bại');
   } finally {
     submitting.value = false;
   }

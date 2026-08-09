@@ -1,9 +1,9 @@
 <template>
   <div class="coupon-list">
-    <a-card title="Promotion Management" :bordered="false">
+    <a-card title="Quản lý khuyến mãi" :bordered="false">
       <template #extra>
         <a-button type="primary" @click="openModal()">
-          <plus-outlined /> Create Coupon
+          <plus-outlined /> Tạo mã giảm giá
         </a-button>
       </template>
 
@@ -16,7 +16,7 @@
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'status'">
             <a-tag :color="record.is_active && !record.is_expired ? 'green' : 'red'">
-              {{ record.is_expired ? 'Expired' : (record.is_active ? 'Active' : 'Disabled') }}
+              {{ record.is_expired ? 'Hết hạn' : (record.is_active ? 'Hoạt động' : 'Đã tắt') }}
             </a-tag>
           </template>
 
@@ -31,23 +31,23 @@
 
           <template v-if="column.key === 'action'">
           <a-popconfirm
-              :title="`Are you sure you want to ${record.is_active ? 'deactivate' : 'reactivate'} this coupon?`"
-              :ok-text="record.is_active ? 'Deactivate' : 'Activate'"
+              :title="`Bạn có chắc muốn ${record.is_active ? 'tắt' : 'kích hoạt'} mã giảm giá này?`"
+              :ok-text="record.is_active ? 'Tắt' : 'Kích hoạt'"
               :ok-button-props="{ danger: record.is_active }"
               @confirm="couponStore.toggleCouponStatus(record)"
           >
               <a-button type="link" :danger="record.is_active" size="small">
-              {{ record.is_active ? 'Deactivate' : 'Activate' }}
+              {{ record.is_active ? 'Tắt' : 'Kích hoạt' }}
               </a-button>
           </a-popconfirm>
 
           <a-divider type="vertical" />
 
           <a-popconfirm 
-              title="Are you sure you want to delete this coupon permanently?" 
+              title="Bạn có chắc muốn xóa mã giảm giá này vĩnh viễn?" 
               @confirm="couponStore.deleteCoupon(record.coupon_id)"
           >
-              <a-button type="link" danger size="small">Delete</a-button>
+              <a-button type="link" danger size="small">Xóa</a-button>
           </a-popconfirm>
           </template>
         </template>
@@ -56,43 +56,43 @@
 
     <a-modal
       v-model:open="modalVisible"
-      title="Create New Coupon"
+      title="Tạo mã giảm giá mới"
       @ok="handleCreate"
       :confirmLoading="submitting"
     >
       <a-form layout="vertical">
-        <a-form-item label="Coupon Code" required>
-          <a-input v-model:value="formState.code" placeholder="e.g., TET2026" />
+        <a-form-item label="Mã giảm giá" required>
+          <a-input v-model:value="formState.code" placeholder="VD: TET2026" />
         </a-form-item>
 
         <a-row :gutter="16">
           <a-col :span="12">
-            <a-form-item label="Discount Type">
+            <a-form-item label="Loại giảm giá">
               <a-select v-model:value="formState.discount_type">
-                <a-select-option value="PERCENT">Percentage (%)</a-select-option>
-                <a-select-option value="FIXED">Fixed Amount (VND)</a-select-option>
+                <a-select-option value="PERCENT">Phần trăm (%)</a-select-option>
+                <a-select-option value="FIXED">Số tiền cố định (VND)</a-select-option>
               </a-select>
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item label="Value" required>
+            <a-form-item label="Giá trị" required>
               <a-input-number v-model:value="formState.discount_value" style="width: 100%" :min="1" />
             </a-form-item>
           </a-col>
         </a-row>
 
-        <a-form-item label="Min Purchase Amount">
+        <a-form-item label="Giá trị đơn hàng tối thiểu">
           <a-input-number v-model:value="formState.min_purchase_amount" style="width: 100%" :min="0" />
         </a-form-item>
 
         <a-row :gutter="16">
           <a-col :span="12">
-            <a-form-item label="Usage Limit (0 for unlimited)">
+            <a-form-item label="Giới hạn sử dụng (0: không giới hạn)">
               <a-input-number v-model:value="formState.usage_limit" style="width: 100%" :min="0" />
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item label="Expiration Date" required>
+            <a-form-item label="Ngày hết hạn" required>
               <a-date-picker v-model:value="formState.expiration_date" style="width: 100%" />
             </a-form-item>
           </a-col>
@@ -115,13 +115,13 @@ const modalVisible = ref(false);
 const submitting = ref(false);
 
 const columns = [
-  { title: 'Code', dataIndex: 'code', key: 'code' },
-  { title: 'Discount', key: 'discount' },
-  { title: 'Min Purchase', dataIndex: 'min_purchase_amount', key: 'min_purchase' },
-  { title: 'Usage', dataIndex: 'current_usage_count', key: 'usage' },
-  { title: 'Expires', key: 'expiration_date' },
-  { title: 'Status', key: 'status' },
-  { title: 'Action', key: 'action' }
+  { title: 'Mã', dataIndex: 'code', key: 'code' },
+  { title: 'Giảm giá', key: 'discount' },
+  { title: 'Đơn tối thiểu', dataIndex: 'min_purchase_amount', key: 'min_purchase' },
+  { title: 'Đã dùng', dataIndex: 'current_usage_count', key: 'usage' },
+  { title: 'Hết hạn', key: 'expiration_date' },
+  { title: 'Trạng thái', key: 'status' },
+  { title: 'Thao tác', key: 'action' }
 ];
 
 const formState = reactive({
@@ -147,7 +147,7 @@ const openModal = () => {
 
 const handleCreate = async () => {
   if (!formState.code || !formState.expiration_date) {
-    return message.warning('Please fill in required fields');
+    return message.warning('Vui lòng điền các trường bắt buộc');
   }
 
   submitting.value = true;
@@ -158,11 +158,11 @@ const handleCreate = async () => {
       expiration_date: formState.expiration_date.toISOString()
     };
     await couponApi.create(payload);
-    message.success('Coupon created successfully');
+    message.success('Đã tạo mã giảm giá');
     modalVisible.value = false;
     await couponStore.fetchCoupons();
   } catch (err) {
-    message.error(err.response?.data?.message || 'Failed to create coupon');
+    message.error(err.response?.data?.message || 'Không thể tạo mã giảm giá');
   } finally {
     submitting.value = false;
   }

@@ -21,7 +21,7 @@ export const useAuthStore = defineStore('auth', {
 
                 return true;
             } catch (error) {
-                message.error(error.response?.data?.message || 'Login failed');
+                message.error(error.response?.data?.message || 'Đăng nhập thất bại');
                 this.token = '';
                 this.user = null;
                 localStorage.removeItem('token');

@@ -27,7 +27,7 @@ export const useProductStore = defineStore('product', {
                 this.pagination.total = data.pagination.total;
                 this.pagination.current = data.pagination.page;
             } catch (err) {
-                message.error('Failed to load products');
+                message.error('Không thể tải sản phẩm');
             } finally {
                 this.loading = false;
             }
@@ -40,7 +40,7 @@ export const useProductStore = defineStore('product', {
                 const { data } = await productApi.get(id);
                 this.currentProduct = data;
             } catch (err) {
-                message.error('Failed to load detail');
+                message.error('Không thể tải chi tiết');
             } finally {
                 this.loading = false;
             }
@@ -50,10 +50,10 @@ export const useProductStore = defineStore('product', {
         async createProduct(payload) {
             try {
                 const { data } = await productApi.create(payload);
-                message.success('Product created');
+                message.success('Đã tạo sản phẩm');
                 return data.product_id;
             } catch (err) {
-                message.error(err.response?.data?.message || 'Creation failed');
+                message.error(err.response?.data?.message || 'Tạo sản phẩm thất bại');
                 return null;
             }
         },
@@ -61,11 +61,11 @@ export const useProductStore = defineStore('product', {
         async updateProduct(id, payload) {
             try {
                 await productApi.update(id, payload);
-                message.success('Product updated');
+                message.success('Đã cập nhật sản phẩm');
                 await this.fetchProductDetail(id); // Refresh data
                 return true;
             } catch (err) {
-                message.error('Update failed');
+                message.error('Cập nhật thất bại');
                 return false;
             }
         },

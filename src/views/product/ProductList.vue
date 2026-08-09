@@ -2,22 +2,22 @@
   <div class="product-list">
     <a-card :bordered="false">
       <div class="header-actions">
-        <h2>Products</h2>
+        <h2>Sản phẩm</h2>
         <a-button type="primary" @click="$router.push('/products/new')">
-          <plus-outlined /> New Product
+          <plus-outlined /> Sản phẩm mới
         </a-button>
       </div>
 
       <div class="filters">
         <a-radio-group v-model:value="statusFilter" style="margin-right: 20px;">
-            <a-radio-button value="active">Active</a-radio-button>
-            <a-radio-button value="inactive">Inactive</a-radio-button>
-            <a-radio-button value="all">All Products</a-radio-button>
+            <a-radio-button value="active">Đang bán</a-radio-button>
+            <a-radio-button value="inactive">Ngừng bán</a-radio-button>
+            <a-radio-button value="all">Tất cả sản phẩm</a-radio-button>
         </a-radio-group>
 
         <a-input-search
           v-model:value="searchQuery"
-          placeholder="Search product name..."
+          placeholder="Tìm theo tên sản phẩm..."
           style="width: 300px"
           @search="handleSearch"
           allow-clear
@@ -40,12 +40,12 @@
               :src="getImageUrl(record.thumbnail_url)"
               class="thumb"
             />
-            <div v-else class="no-thumb">No Img</div>
+            <div v-else class="no-thumb">Không có ảnh</div>
           </template>
 
           <template v-if="column.key === 'is_active'">
             <a-tag :color="record.is_active ? 'green' : 'red'">
-              {{ record.is_active ? 'Active' : 'Inactive' }}
+              {{ record.is_active ? 'Đang bán' : 'Ngừng bán' }}
             </a-tag>
           </template>
 
@@ -57,17 +57,17 @@
 
           <template v-if="column.key === 'action'">
             <a-button type="link" @click="$router.push(`/products/${record.product_id}`)" size="small">
-              Edit
+              Sửa
             </a-button>
 
             <a-popconfirm
-                :title="`Are you sure you want to ${record.is_active ? 'deactivate' : 'reactivate'} ${record.name}?`"
-                :ok-text="record.is_active ? 'Deactivate' : 'Activate'"
+                :title="`Bạn có chắc muốn ${record.is_active ? 'ngừng bán' : 'kích hoạt'} ${record.name}?`"
+                :ok-text="record.is_active ? 'Ngừng bán' : 'Kích hoạt'"
                 :ok-button-props="{ danger: record.is_active }"
                 @confirm="handleToggleStatus(record)"
             >
                 <a-button type="link" :danger="record.is_active" size="small">
-                    {{ record.is_active ? 'Deactivate' : 'Activate' }}
+                    {{ record.is_active ? 'Ngừng bán' : 'Kích hoạt' }}
                 </a-button>
             </a-popconfirm>
 
@@ -92,13 +92,13 @@ const searchQuery = ref('');
 const statusFilter = ref('active');
 
 const columns = [
-  { title: 'Image', key: 'image', width: 80 },
-  { title: 'Name', dataIndex: 'name', key: 'name' },
-  { title: 'Price', dataIndex: 'price', key: 'price' },
-  { title: 'Stock', dataIndex: 'stock', key: 'stock' },
-  { title: 'Status', key: 'is_active', width: 100 },
-  { title: 'Updated', key: 'updated_at', width: 150 }, // Added Column
-  { title: 'Action', key: 'action', width: 150 }
+  { title: 'Ảnh', key: 'image', width: 80 },
+  { title: 'Tên', dataIndex: 'name', key: 'name' },
+  { title: 'Giá', dataIndex: 'price', key: 'price' },
+  { title: 'Tồn kho', dataIndex: 'stock', key: 'stock' },
+  { title: 'Trạng thái', key: 'is_active', width: 100 },
+  { title: 'Cập nhật', key: 'updated_at', width: 150 }, // Added Column
+  { title: 'Thao tác', key: 'action', width: 150 }
 ];
 
 const pagination = computed(() => ({
@@ -148,10 +148,10 @@ const handleToggleStatus = async (record) => {
 
     try {
         await action(record.product_id);
-        message.success(`Product ${record.is_active ? 'deactivated' : 'reactivated'} successfully!`);
+        message.success(`Sản phẩm đã ${record.is_active ? 'ngừng bán' : 'kích hoạt'} thành công!`);
         loadProducts(productStore.pagination.current);
     } catch (e) {
-        message.error('Failed to change status.');
+        message.error('Không thể thay đổi trạng thái.');
     }
 };
 

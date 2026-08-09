@@ -1,9 +1,12 @@
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
-import 'dayjs/locale/vi'; // Optional: Import Vietnamese locale
+import 'dayjs/locale/vi'; // Import Vietnamese locale
 
-// Extend dayjs with the relative time plugin (e.g., "2 hours ago")
+// Extend dayjs with the relative time plugin (e.g., "2 giờ trước")
 dayjs.extend(relativeTime);
+
+// Use Vietnamese locale for relative time formatting
+dayjs.locale('vi');
 
 /**
  * Global Date Formatting Utilities

@@ -26,7 +26,7 @@ export const useCategoryStore = defineStore('category', {
                 this.treeData = format(res.data);
             } catch (err) {
                 console.error(err);
-                message.error('Failed to load categories');
+                message.error('Không thể tải danh mục');
             } finally {
                 this.loading = false;
             }
@@ -34,32 +34,32 @@ export const useCategoryStore = defineStore('category', {
         async createCategory(payload) {
             try {
                 await categoryApi.create(payload);
-                message.success('Created successfully');
+                message.success('Đã tạo thành công');
                 await this.fetchTree(); // Reload tree
                 return true;
             } catch (err) {
-                message.error(err.response?.data?.message || 'Error creating category');
+                message.error(err.response?.data?.message || 'Lỗi khi tạo danh mục');
                 return false;
             }
         },
         async updateCategory(id, name) {
             try {
                 await categoryApi.update(id, { name });
-                message.success('Updated successfully');
+                message.success('Đã cập nhật thành công');
                 await this.fetchTree();
                 return true;
             } catch (err) {
-                message.error('Error updating category');
+                message.error('Lỗi khi cập nhật danh mục');
                 return false;
             }
         },
         async deleteCategory(id) {
             try {
                 await categoryApi.delete(id);
-                message.success('Deleted successfully');
+                message.success('Đã xóa thành công');
                 await this.fetchTree();
             } catch (err) {
-                message.error('Error deleting category');
+                message.error('Lỗi khi xóa danh mục');
             }
         }
     }

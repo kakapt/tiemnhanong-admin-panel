@@ -21,7 +21,7 @@ export const useUserStore = defineStore('user', {
                 this.users = data.data;
                 this.total = data.pagination.total;
             } catch (err) {
-                message.error('Failed to load customers');
+                message.error('Không thể tải danh sách khách hàng');
             } finally {
                 this.loading = false;
             }
@@ -30,10 +30,10 @@ export const useUserStore = defineStore('user', {
             try {
                 const newStatus = !user.is_pay_later_approved;
                 await userApi.togglePayLater(user.user_id, newStatus);
-                message.success(`Pay Later ${newStatus ? 'enabled' : 'disabled'} for ${user.name}`);
+                message.success(`Đã ${newStatus ? 'bật' : 'tắt'} Mua trả sau cho ${user.name}`);
                 await this.fetchUsers();
             } catch (err) {
-                message.error('Update failed');
+                message.error('Cập nhật thất bại');
             }
         },
         setPage(page) {
@@ -49,10 +49,10 @@ export const useUserStore = defineStore('user', {
             try {
                 const newStatus = !user.is_locked;
                 await userApi.toggleLock(user.user_id, newStatus);
-                message.success(`Account ${newStatus ? 'locked' : 'unlocked'} successfully`);
+                message.success(`Đã ${newStatus ? 'khóa' : 'mở khóa'} tài khoản`);
                 await this.fetchUsers(); // Refresh the list
             } catch (err) {
-                message.error('Failed to update account status');
+                message.error('Không thể cập nhật trạng thái tài khoản');
             }
         },
     }

@@ -31,7 +31,7 @@ export const useOrderStore = defineStore('order', {
                 this.pagination.current = data.pagination.page;
             } catch (err) {
                 console.error(err);
-                message.error('Failed to load orders');
+                message.error('Không thể tải danh sách đơn hàng');
             } finally {
                 this.loading = false;
             }
@@ -47,7 +47,7 @@ export const useOrderStore = defineStore('order', {
                 this.currentOrder = data;
             } catch (err) {
                 console.error(err);
-                message.error('Failed to load order details');
+                message.error('Không thể tải chi tiết đơn hàng');
             } finally {
                 this.loading = false;
             }
@@ -59,7 +59,7 @@ export const useOrderStore = defineStore('order', {
         async updateOrderStatus(id, payload) {
             try {
                 await orderApi.updateStatus(id, payload);
-                message.success('Order status updated successfully');
+                message.success('Đã cập nhật trạng thái đơn hàng');
 
                 // If we are currently viewing this order's details, refresh them
                 if (this.currentOrder && (this.currentOrder.order_id === id || this.currentOrder.order_number.toString() === id)) {
@@ -73,7 +73,7 @@ export const useOrderStore = defineStore('order', {
                 return true;
             } catch (err) {
                 console.error(err);
-                message.error(err.response?.data?.message || 'Failed to update status');
+                message.error(err.response?.data?.message || 'Không thể cập nhật trạng thái');
                 return false;
             }
         }

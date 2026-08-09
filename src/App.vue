@@ -1,36 +1,36 @@
 <template>
-  <a-config-provider>
+  <a-config-provider :locale="antdLocale">
     <div v-if="!isLoginPage" class="admin-layout">
       <div class="sidebar">
-        <div class="logo">Admin Panel</div>
+        <div class="logo">Bảng quản trị</div>
         <a-menu
           mode="inline"
           theme="dark"
           :selectedKeys="[currentRouteKey]"
         >
           <a-menu-item key="categories" @click="$router.push('/')">
-            Category Manager
+            Quản lý danh mục
           </a-menu-item>
           <a-menu-item key="products" @click="$router.push('/products')">
-            Product Manager
+            Quản lý sản phẩm
           </a-menu-item>
           <a-menu-item key="orders" @click="$router.push('/orders')">
-            Order Manager
+            Quản lý đơn hàng
           </a-menu-item>
           <a-menu-item key="promotions" @click="$router.push('/promotions')">
-            Promotions
+            Khuyến mãi
           </a-menu-item>
           <a-menu-item key="customers" @click="$router.push('/customers')">
-            Customer Manager
+            Quản lý khách hàng
           </a-menu-item>
           <a-menu-item key="inventories" @click="$router.push('/inventories')">
-            Inventory Manager
+            Quản lý kho hàng
           </a-menu-item>
 
           <div style="flex: 1"></div>
 
           <a-menu-item key="logout" @click="handleLogout" class="logout-item">
-            Logout
+            Đăng xuất
           </a-menu-item>
         </a-menu>
       </div>
@@ -48,10 +48,13 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
+import viVN from 'ant-design-vue/es/locale/vi_VN';
 
 const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
+
+const antdLocale = viVN;
 
 const isLoginPage = computed(() => route.path === '/login');
 

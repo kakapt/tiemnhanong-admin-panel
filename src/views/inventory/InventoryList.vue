@@ -1,11 +1,11 @@
 <template>
   <div class="inventory-container">
-    <a-card title="Inventory Management">
+    <a-card title="Quản lý kho hàng">
       <template #extra>
         <a-radio-group v-model:value="filter" @change="loadData">
-          <a-radio-button value="all">All</a-radio-button>
-          <a-radio-button value="low_stock">Low Stock</a-radio-button>
-          <a-radio-button value="out_of_stock">Out of Stock</a-radio-button>
+          <a-radio-button value="all">Tất cả</a-radio-button>
+          <a-radio-button value="low_stock">Sắp hết hàng</a-radio-button>
+          <a-radio-button value="out_of_stock">Hết hàng</a-radio-button>
         </a-radio-group>
       </template>
 
@@ -13,11 +13,11 @@
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'stock'">
             <a-tag :color="record.stock_quantity <= 0 ? 'red' : (record.stock_quantity <= record.low_stock_threshold ? 'orange' : 'green')">
-              {{ record.stock_quantity }} units
+              {{ record.stock_quantity }} đơn vị
             </a-tag>
           </template>
           <template v-if="column.key === 'action'">
-            <a-button type="link" @click="openAdjustModal(record)">Adjust Stock</a-button>
+            <a-button type="link" @click="openAdjustModal(record)">Điều chỉnh tồn kho</a-button>
           </template>
         </template>
       </a-table>
@@ -39,10 +39,10 @@ const filter = ref('all');
 const adjustModal = ref(null);
 
 const columns = [
-  { title: 'Product', key: 'product', customRender: ({ record }) => `${record.product_name} - ${record.variant_name}` },
-  { title: 'Current Stock', key: 'stock' },
-  { title: 'Threshold', dataIndex: 'low_stock_threshold' },
-  { title: 'Action', key: 'action' }
+  { title: 'Sản phẩm', key: 'product', customRender: ({ record }) => `${record.product_name} - ${record.variant_name}` },
+  { title: 'Tồn kho hiện tại', key: 'stock' },
+  { title: 'Ngưỡng', dataIndex: 'low_stock_threshold' },
+  { title: 'Thao tác', key: 'action' }
 ];
 
 // FIX: Added the missing function that the template was calling

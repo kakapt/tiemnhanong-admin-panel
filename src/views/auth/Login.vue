@@ -1,21 +1,21 @@
 <template>
   <div class="login-container">
-    <a-card title="Admin Login" style="width: 400px">
+    <a-card title="Đăng nhập quản trị" style="width: 400px">
       <a-form
         layout="vertical"
         :model="formState"
         @finish="handleLogin"
       >
-        <a-form-item label="Email" name="email" :rules="[{ required: true, message: 'Email is required' }]">
+        <a-form-item label="Email" name="email" :rules="[{ required: true, message: 'Vui lòng nhập email' }]">
           <a-input v-model:value="formState.email" />
         </a-form-item>
 
-        <a-form-item label="Password" name="password" :rules="[{ required: true, message: 'Password is required' }]">
+        <a-form-item label="Mật khẩu" name="password" :rules="[{ required: true, message: 'Vui lòng nhập mật khẩu' }]">
           <a-input-password v-model:value="formState.password" />
         </a-form-item>
 
         <a-button type="primary" html-type="submit" block :loading="loading">
-          Login
+          Đăng nhập
         </a-button>
       </a-form>
     </a-card>

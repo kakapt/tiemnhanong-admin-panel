@@ -19,13 +19,13 @@
         @click.stop="editor.chain().focus().toggleBulletList().run()"
         :class="{ 'is-active': editor.isActive('bulletList') }"
       >
-        List
+        Danh sách
       </button>
       <button @click.stop="editor.chain().focus().setHorizontalRule().run()">
-        Divider
+        Phân cách
       </button>
       <button @click.stop="editor.chain().focus().unsetAllMarks().clearNodes().run()">
-        Clear
+        Xóa định dạng
       </button>
     </div>
 

@@ -22,20 +22,20 @@ export const useCouponStore = defineStore('coupon', {
             const newStatus = !record.is_active;
             try {
                 await couponApi.update(record.coupon_id, { is_active: newStatus });
-                message.success(`Coupon ${newStatus ? 'activated' : 'deactivated'} successfully`);
+                message.success(`Đã ${newStatus ? 'kích hoạt' : 'tắt'} mã giảm giá`);
                 await this.fetchCoupons(); // Refresh list
             } catch (err) {
-                message.error('Failed to update coupon status');
+                message.error('Không thể cập nhật trạng thái mã giảm giá');
             }
         },
 
         async deleteCoupon(id) {
             try {
                 await couponApi.delete(id);
-                message.success('Coupon removed');
+                message.success('Đã xóa mã giảm giá');
                 await this.fetchCoupons();
             } catch (err) {
-                message.error('Failed to delete');
+                message.error('Không thể xóa');
             }
         }
     }
