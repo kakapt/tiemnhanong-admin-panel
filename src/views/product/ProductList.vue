@@ -85,6 +85,7 @@ import { PlusOutlined } from '@ant-design/icons-vue';
 import { message } from 'ant-design-vue';
 import productApi from '@/api/product';
 import { dateUtils } from '@/utils/date'; // Import the global utility
+import { imageUtils } from '@/utils/image';
 
 const productStore = useProductStore();
 const searchQuery = ref('');
@@ -154,10 +155,7 @@ const handleToggleStatus = async (record) => {
     }
 };
 
-const getImageUrl = (url) => {
-  if (url && url.startsWith('http')) return url;
-  return `http://localhost:3000${url}`;
-};
+const getImageUrl = (url) => imageUtils.getImageUrl(url);
 
 </script>
 

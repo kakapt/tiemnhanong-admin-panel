@@ -40,7 +40,7 @@
               <a-table :columns="itemColumns" :data-source="order.items" :pagination="false">
                 <template #bodyCell="{ column, record }">
                   <template v-if="column.key === 'image'">
-                    <img :src="record.image_url" class="thumb" v-if="record.image_url" />
+                    <img :src="imageUtils.getImageUrl(record.image_url)" class="thumb" v-if="record.image_url" />
                   </template>
                   <template v-if="column.key === 'price'">
                     {{ formatCurrency(record.price) }}
@@ -85,6 +85,7 @@ import { onMounted, computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useOrderStore } from '@/stores/order';
 import { dateUtils } from '@/utils/date'; // Import global date utility
+import { imageUtils } from '@/utils/image';
 
 const route = useRoute();
 const orderStore = useOrderStore();
