@@ -260,6 +260,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useProductStore } from '@/stores/product';
 import { useCategoryStore } from '@/stores/category';
 import productApi from '@/api/product';
+import { imageUtils } from '@/utils/image';
 import { message } from 'ant-design-vue';
 import {
   PlusOutlined, InboxOutlined, StarOutlined, StarFilled, DeleteOutlined
@@ -427,7 +428,7 @@ const handleSaveGeneral = async () => {
      if (resultId) {
        router.replace(`/products/${resultId}`);
        await productStore.fetchProductDetail(resultId);
-       activeTab.value = 'images';
+       activeTab.value = formState.has_variants ? 'variants' : 'images';
      }
   }
   saving.value = false;
@@ -463,7 +464,7 @@ const handleDeleteVariant = async (id) => {
   await productStore.fetchProductDetail(route.params.id);
 };
 
-const getImageUrl = (url) => url || '';
+const getImageUrl = (url) => imageUtils.getImageUrl(url);
 
 const handleFileUpload = async ({ file, onSuccess, onError }) => {
   const formData = new FormData();
