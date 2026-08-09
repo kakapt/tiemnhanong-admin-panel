@@ -22,6 +22,9 @@ export const useAuthStore = defineStore('auth', {
                 return true;
             } catch (error) {
                 message.error(error.response?.data?.message || 'Login failed');
+                this.token = '';
+                this.user = null;
+                localStorage.removeItem('token');
                 return false;
             }
         },
