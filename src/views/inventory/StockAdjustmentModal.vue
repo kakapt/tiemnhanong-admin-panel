@@ -68,9 +68,8 @@ const form = reactive({
   notes: ''
 });
 
-// THIS IS THE CRITICAL FUNCTION CALLED BY THE PARENT
 const show = (record) => {
-  item.value = record; // Note: using .value for ref
+  item.value = record;
   visible.value = true;
 };
 
@@ -94,7 +93,6 @@ const handleOk = async () => {
     visible.value = false;
     emit('success');
 
-    // Reset form for next use
     form.amount = 1;
     form.notes = '';
   } catch (err) {
@@ -104,6 +102,5 @@ const handleOk = async () => {
   }
 };
 
-// EXPOSE THE SHOW METHOD SO InventoryList.vue CAN SEE IT
 defineExpose({ show });
 </script>

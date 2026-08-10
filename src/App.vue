@@ -65,7 +65,7 @@ const isLoginPage = computed(() => route.path === '/login');
  */
 const currentRouteKey = computed(() => {
   const path = route.path;
-  if (path === '/') return 'categories'; // Strict match for home
+  if (path === '/') return 'categories';
   if (path.startsWith('/products')) return 'products';
   if (path.startsWith('/orders')) return 'orders';
   if (path.startsWith('/promotions')) return 'promotions';
@@ -81,10 +81,8 @@ const handleLogout = () => {
 </script>
 
 <style>
-/* Global Resets */
 body { margin: 0; padding: 0; background: #f0f2f5; }
 
-/* Layout Grid */
 .admin-layout { display: flex; min-height: 100vh; }
 
 .sidebar {
@@ -119,7 +117,6 @@ body { margin: 0; padding: 0; background: #f0f2f5; }
   overflow-y: auto;
 }
 
-/* Styles for the Bottom Logout */
 .logout-item {
   margin-top: auto !important;
   background-color: rgba(255, 77, 79, 0.1);

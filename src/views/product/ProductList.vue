@@ -84,7 +84,7 @@ import { useProductStore } from '@/stores/product';
 import { PlusOutlined } from '@ant-design/icons-vue';
 import { message } from 'ant-design-vue';
 import productApi from '@/api/product';
-import { dateUtils } from '@/utils/date'; // Import the global utility
+import { dateUtils } from '@/utils/date';
 import { imageUtils } from '@/utils/image';
 
 const productStore = useProductStore();
@@ -97,7 +97,7 @@ const columns = [
   { title: 'Giá', dataIndex: 'price', key: 'price' },
   { title: 'Tồn kho', dataIndex: 'stock', key: 'stock' },
   { title: 'Trạng thái', key: 'is_active', width: 100 },
-  { title: 'Cập nhật', key: 'updated_at', width: 150 }, // Added Column
+  { title: 'Cập nhật', key: 'updated_at', width: 150 },
   { title: 'Thao tác', key: 'action', width: 150 }
 ];
 
@@ -124,7 +124,6 @@ const loadProducts = (page = productStore.pagination.current) => {
 };
 
 onMounted(() => {
-    // loadOrders(); // Assuming loadProducts() based on logic, fixed below
     loadProducts();
 });
 

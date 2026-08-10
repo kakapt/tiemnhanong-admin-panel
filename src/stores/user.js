@@ -50,7 +50,7 @@ export const useUserStore = defineStore('user', {
                 const newStatus = !user.is_locked;
                 await userApi.toggleLock(user.user_id, newStatus);
                 message.success(`Đã ${newStatus ? 'khóa' : 'mở khóa'} tài khoản`);
-                await this.fetchUsers(); // Refresh the list
+                await this.fetchUsers();
             } catch (err) {
                 message.error('Không thể cập nhật trạng thái tài khoản');
             }

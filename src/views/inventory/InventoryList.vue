@@ -30,12 +30,10 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 import { useInventoryStore } from '@/stores/inventory';
-// FIX: Import the modal component
 import StockAdjustmentModal from './StockAdjustmentModal.vue';
 
 const invStore = useInventoryStore();
 const filter = ref('all');
-// FIX: Create a ref for the modal instance
 const adjustModal = ref(null);
 
 const columns = [
@@ -45,7 +43,6 @@ const columns = [
   { title: 'Thao tác', key: 'action' }
 ];
 
-// FIX: Added the missing function that the template was calling
 const openAdjustModal = (record) => {
   if (adjustModal.value) {
     adjustModal.value.show(record);

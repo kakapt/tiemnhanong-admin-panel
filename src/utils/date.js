@@ -1,16 +1,10 @@
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
-import 'dayjs/locale/vi'; // Import Vietnamese locale
+import 'dayjs/locale/vi';
 
-// Extend dayjs with the relative time plugin (e.g., "2 giờ trước")
 dayjs.extend(relativeTime);
-
-// Use Vietnamese locale for relative time formatting
 dayjs.locale('vi');
 
-/**
- * Global Date Formatting Utilities
- */
 export const dateUtils = {
     /**
      * Standard format: 18/12/2025 14:30
@@ -29,7 +23,7 @@ export const dateUtils = {
     },
 
     /**
-     * Relative time: "3 minutes ago" or "Yesterday at 2:00 PM"
+     * Relative time: "3 phút trước"
      */
     formatRelative(date) {
         if (!date) return '-';
@@ -44,9 +38,6 @@ export const dateUtils = {
         return dayjs(date).format('YYYY-MM-DD HH:mm:ss');
     },
 
-    /**
-     * Formats a date string to "DD/MM/YYYY HH:mm"
-     */
     formatDateTime(dateString) {
         if (!dateString) return 'N/A';
         const date = new Date(dateString);

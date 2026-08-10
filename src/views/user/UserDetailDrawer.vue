@@ -148,12 +148,11 @@ const handleAdjustBalance = async () => {
     await userApi.adjustBalance(userId.value, { ...adjustmentForm });
     message.success('Đã điều chỉnh số dư thành công');
 
-    // Reset form
     adjustmentForm.amount = 0;
     adjustmentForm.notes = '';
 
-    await fetchData(); // Refresh drawer
-    emit('updated'); // Refresh main table
+    await fetchData();
+    emit('updated');
   } catch (err) {
     message.error(err.response?.data?.message || 'Điều chỉnh thất bại');
   } finally {

@@ -84,7 +84,7 @@
 import { onMounted, computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useOrderStore } from '@/stores/order';
-import { dateUtils } from '@/utils/date'; // Import global date utility
+import { dateUtils } from '@/utils/date';
 import { imageUtils } from '@/utils/image';
 
 const route = useRoute();

@@ -54,7 +54,6 @@ instance.interceptors.response.use(
             refreshPromise = instance
                 .post('/auth/refresh-token') // refreshToken cookie auto-sent via withCredentials
                 .then(({ data }) => {
-                    // Save the new Access Token from the response body
                     const newAccessToken = data.accessToken;
                     localStorage.setItem('token', newAccessToken);
                     return newAccessToken;

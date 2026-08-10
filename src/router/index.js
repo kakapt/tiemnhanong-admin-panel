@@ -5,8 +5,6 @@ import Login from '../views/auth/Login.vue';
 const routes = [
   { path: '/login', component: Login },
 
-  // Dynamic Imports (Lazy Loading)
-  // These components will be split into separate .js files
   {
     path: '/',
     component: () => import('../views/category/CategoryManager.vue'),
@@ -54,7 +52,6 @@ const router = createRouter({
   routes
 });
 
-// Navigation Guard: Protect pages
 router.beforeEach((to, from, next) => {
   const authStore = useAuthStore();
 

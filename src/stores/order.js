@@ -5,7 +5,7 @@ import { message } from 'ant-design-vue';
 export const useOrderStore = defineStore('order', {
     state: () => ({
         orders: [],
-        currentOrder: null, // Holds details for the OrderDetail view
+        currentOrder: null,
         loading: false,
         pagination: {
             current: 1,
@@ -37,9 +37,6 @@ export const useOrderStore = defineStore('order', {
             }
         },
 
-        /**
-         * Fetch a single order's details.
-         */
         async fetchOrderDetail(id) {
             this.loading = true;
             try {

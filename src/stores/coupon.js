@@ -23,7 +23,7 @@ export const useCouponStore = defineStore('coupon', {
             try {
                 await couponApi.update(record.coupon_id, { is_active: newStatus });
                 message.success(`Đã ${newStatus ? 'kích hoạt' : 'tắt'} mã giảm giá`);
-                await this.fetchCoupons(); // Refresh list
+                await this.fetchCoupons();
             } catch (err) {
                 message.error('Không thể cập nhật trạng thái mã giảm giá');
             }

@@ -88,7 +88,7 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue';
 import { useOrderStore } from '@/stores/order';
-import { dateUtils } from '@/utils/date'; // Import your global utility
+import { dateUtils } from '@/utils/date';
 
 const orderStore = useOrderStore();
 const searchQuery = ref('');
@@ -101,7 +101,7 @@ const columns = [
   { title: 'Tổng tiền', key: 'total_amount', align: 'right' },
   { title: 'Thanh toán', dataIndex: 'payment_status', key: 'payment_status' },
   { title: 'Giao hàng', key: 'delivery_status', width: 140 },
-  { title: 'Ngày đặt', key: 'created_at', width: 160 }, // Changed key to ensure template matches
+  { title: 'Ngày đặt', key: 'created_at', width: 160 },
   { title: 'Thao tác', key: 'action', width: 80 }
 ];
 
@@ -129,7 +129,6 @@ const handleTableChange = (pag) => {
   loadOrders(pag.current);
 };
 
-// Local Formatting Helpers
 const formatCurrency = (val) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(val);
 
 const getDeliveryColor = (status) => {

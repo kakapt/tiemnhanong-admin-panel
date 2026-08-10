@@ -17,9 +17,9 @@ export const useCategoryStore = defineStore('category', {
                 // AntD: { key, title, children }
                 const format = (nodes) => nodes.map(n => ({
                     ...n,
-                    key: n.category_id,   // Used by Tree component for uniqueness
-                    value: n.category_id, // <--- REQUIRED: Used by TreeSelect for the v-model value
-                    title: n.name,        // Used for display label
+                    key: n.category_id,
+                    value: n.category_id,
+                    title: n.name,
                     children: n.children ? format(n.children) : []
                 }));
 
@@ -35,7 +35,7 @@ export const useCategoryStore = defineStore('category', {
             try {
                 await categoryApi.create(payload);
                 message.success('Đã tạo thành công');
-                await this.fetchTree(); // Reload tree
+                await this.fetchTree();
                 return true;
             } catch (err) {
                 message.error(err.response?.data?.message || 'Lỗi khi tạo danh mục');

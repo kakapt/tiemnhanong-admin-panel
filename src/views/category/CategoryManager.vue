@@ -96,39 +96,31 @@ import {
 
 const categoryStore = useCategoryStore();
 
-// --- Local State ---
 const modalVisible = ref(false);
 const submitting = ref(false);
 const isEditMode = ref(false);
-const parentCategory = ref(null); // The node we are adding a child to (null = root)
-const currentEditId = ref(null);  // The ID of the category being edited
-const nameInput = ref(null);      // Reference for auto-focus
+const parentCategory = ref(null); // null = root
+const currentEditId = ref(null);
+const nameInput = ref(null);
 
 const formState = reactive({
   name: ''
 });
 
-// --- Lifecycle ---
 onMounted(() => {
   categoryStore.fetchTree();
 });
 
-// --- Actions ---
-
-// Open Modal to Create (Root or Child)
 const openCreateModal = (node = null) => {
   isEditMode.value = false;
-  // If node is null, we are creating a root. If node exists, it's a child.
   parentCategory.value = node;
   currentEditId.value = null;
   formState.name = '';
   modalVisible.value = true;
 
-  // Auto-focus the input field
   nextTick(() => nameInput.value?.focus());
 };
 
-// Open Modal to Edit (Rename)
 const openEditModal = (node) => {
   isEditMode.value = true;
   parentCategory.value = null;
@@ -139,7 +131,6 @@ const openEditModal = (node) => {
   nextTick(() => nameInput.value?.focus());
 };
 
-// Handle Submit (OK Button)
 const handleModalOk = async () => {
   if (!formState.name.trim()) return;
 
@@ -147,10 +138,8 @@ const handleModalOk = async () => {
   let success = false;
 
   if (isEditMode.value) {
-    // Update Logic
     success = await categoryStore.updateCategory(currentEditId.value, formState.name);
   } else {
-    // Create Logic
     // If parentCategory is set, use its key, otherwise null
     const parentId = parentCategory.value ? parentCategory.value.key : null;
 
@@ -166,14 +155,12 @@ const handleModalOk = async () => {
   }
 };
 
-// Handle Delete
 const handleDelete = async (id) => {
   await categoryStore.deleteCategory(id);
 };
 </script>
 
 <style scoped>
-/* Tree Node Styling */
 .tree-node-content {
   display: flex;
   justify-content: space-between;
@@ -191,7 +178,7 @@ const handleDelete = async (id) => {
 .node-actions {
   opacity: 0;
   transition: opacity 0.2s;
-  background-color: #fff; /* Ensure background covers tree lines if needed */
+  background-color: #fff;
 }
 
 .tree-node-content:hover .node-actions {

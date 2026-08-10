@@ -5,7 +5,7 @@ import { message } from 'ant-design-vue';
 export const useProductStore = defineStore('product', {
     state: () => ({
         products: [],
-        currentProduct: null, // The full object for the editor
+        currentProduct: null,
         loading: false,
         pagination: {
             current: 1,
@@ -14,7 +14,6 @@ export const useProductStore = defineStore('product', {
         }
     }),
     actions: {
-        // List for Table
         async fetchProducts(params = {}) {
             this.loading = true;
             try {
@@ -33,7 +32,6 @@ export const useProductStore = defineStore('product', {
             }
         },
 
-        // Get Single for Editor
         async fetchProductDetail(id) {
             this.loading = true;
             try {
@@ -46,7 +44,6 @@ export const useProductStore = defineStore('product', {
             }
         },
 
-        // Create (Simple or Complex)
         async createProduct(payload) {
             try {
                 const { data } = await productApi.create(payload);
@@ -62,7 +59,7 @@ export const useProductStore = defineStore('product', {
             try {
                 await productApi.update(id, payload);
                 message.success('Đã cập nhật sản phẩm');
-                await this.fetchProductDetail(id); // Refresh data
+                await this.fetchProductDetail(id);
                 return true;
             } catch (err) {
                 message.error('Cập nhật thất bại');
@@ -70,11 +67,8 @@ export const useProductStore = defineStore('product', {
             }
         },
 
-        // --- Helper to refresh images after upload ---
         async refreshImages(productId) {
             if (this.currentProduct && this.currentProduct.product_id === productId) {
-                // We re-fetch the whole product to keep it simple, 
-                // or you could optimize to just fetch images if you add that endpoint
                 await this.fetchProductDetail(productId);
             }
         }

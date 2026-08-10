@@ -267,7 +267,7 @@ import {
 } from '@ant-design/icons-vue';
 import RichTextEditor from '@/components/RichTextEditor.vue';
 import draggable from 'vuedraggable';
-import { dateUtils } from '@/utils/date'; // <--- ADDED: Global Date Utils
+import { dateUtils } from '@/utils/date';
 
 const route = useRoute();
 const router = useRouter();
@@ -280,7 +280,6 @@ const saving = ref(false);
 const urlInput = ref('');
 const localImages = ref([]);
 
-// Form State (General)
 const formState = reactive({
   name: '',
   description: [],
@@ -293,7 +292,6 @@ const formState = reactive({
   is_active: true
 });
 
-// Variant Table & Modal
 const variantModalOpen = ref(false);
 const variantForm = reactive({ id: null, name: '', sku: '', price: 0, stock_quantity: 0 });
 const variantColumns = [
@@ -305,7 +303,6 @@ const variantColumns = [
   { title: 'Thao tác', key: 'action' }
 ];
 
-// Helper: Fill form
 const populateForm = (p) => {
   if (!p) return;
   formState.name = p.name;
@@ -528,7 +525,6 @@ const handleAssignVariant = async (imageId, variantId) => {
 .upload-area { margin-bottom: 20px; }
 .url-upload { margin-top: 10px; }
 
-/* DRAGGABLE GRID STYLES */
 .image-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -592,7 +588,6 @@ const handleAssignVariant = async (imageId, variantId) => {
 .star-icon.active { color: #faad14; }
 .delete-icon:hover { color: #ff4d4f; }
 
-/* ADDED FOR TIMELINE CARD */
 .mt-4 { margin-top: 16px; }
 .timeline-card p { margin-bottom: 8px; }
 .timeline-card strong { color: #555; }

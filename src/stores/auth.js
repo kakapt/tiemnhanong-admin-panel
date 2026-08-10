@@ -10,13 +10,11 @@ export const useAuthStore = defineStore('auth', {
     actions: {
         async login(email, password) {
             try {
-                // Adjust endpoint based on your actual auth backend
                 const res = await axios.post('/admin/auth/login', { email, password });
 
                 this.token = res.data.accessToken;
                 this.user = res.data.user;
 
-                // Save to browser storage so refresh works
                 localStorage.setItem('token', this.token);
 
                 return true;
@@ -32,7 +30,6 @@ export const useAuthStore = defineStore('auth', {
             this.token = '';
             this.user = null;
             localStorage.removeItem('token');
-            // Redirect handled by router or component
         }
     }
 });

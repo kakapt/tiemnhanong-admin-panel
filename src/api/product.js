@@ -29,21 +29,17 @@ export default {
     // --- Images ---
     // Supports File[] or { urls: string[] }
     uploadImages(productId, payload) {
-        // Check if payload is FormData (files)
         if (payload instanceof FormData) {
             return axios.post(`/products/${productId}/images`, payload, {
-                // FIX: Force 'Content-Type' to undefined.
-                // This removes 'application/json' and lets the browser set
+                // Force 'Content-Type' to undefined so the browser sets
                 // 'multipart/form-data; boundary=----...' automatically.
                 headers: { 'Content-Type': undefined }
             });
         } else {
-            // JSON body for URLs
             return axios.post(`/products/${productId}/images`, payload);
         }
     },
 
-    // ADD THIS FUNCTION:
     uploadImageUrl(productId, url) {
         return axios.post(`/products/${productId}/images`, { urls: [url] });
     },
@@ -58,12 +54,6 @@ export default {
         return axios.delete(`/product-images/${imageId}`);
     },
 
-    // Reorder Images (PUT)
-    reorderImages(productId, imageIds) {
-        return axios.put(`/products/${productId}/images/reorder`, { imageIds });
-    },
-
-    // Assign Image to Variant (PATCH)
     assignImageToVariant(productId, imageId, variantId) {
         return axios.patch(`/products/${productId}/images/${imageId}/assign`, {
             variant_id: variantId
