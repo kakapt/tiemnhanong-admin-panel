@@ -1,5 +1,65 @@
-# Vue 3 + Vite
+# Tiệm Nhà Nông - Admin Panel
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+A Vue 3 admin panel for managing an e-commerce store, built with Vite and Ant Design Vue.
 
-Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://vuejs.org/guide/scaling-up/tooling.html#ide-support).
+## Features
+
+- **Authentication** – login with route guard; unauthenticated users are redirected to `/login`
+- **Category Management** – create and organize product categories
+- **Product Management** – list products, create and edit products with a rich-text editor (Tiptap)
+- **Order Management** – order list and detailed order view
+- **Promotions** – manage coupons and discounts
+- **Customer Management** – view and manage customers
+- **Inventory Management** – track stock and inventory levels
+
+## Screenshots
+
+|                                        |                                                |
+| :------------------------------------: | :--------------------------------------------: |
+|  ![Login](docs/screenshots/login.png)  |   ![Products](docs/screenshots/products.png)   |
+| ![Orders](docs/screenshots/orders.png) | ![Categories](docs/screenshots/categories.png) |
+
+## Getting Started
+
+Prerequisites: [Node.js](https://nodejs.org) and [pnpm](https://pnpm.io).
+
+```bash
+# Install dependencies
+pnpm install
+
+# Start the dev server
+pnpm dev
+
+# Build for production
+pnpm build
+
+# Preview the production build
+pnpm preview
+```
+
+`VITE_API_URL` (and optionally `VITE_ASSET_URL`) must be injected into the environment — e.g. at runtime or via [secretspec](secretspec.toml) (defined in the `default` profile).
+
+## Project Structure
+
+```
+src/
+├── api/          # API client and request wrappers
+├── assets/       # Static assets
+├── components/   # Shared components
+├── router/       # Vue Router configuration & guards
+├── stores/       # Pinia stores
+├── utils/        # Utility helpers
+└── views/        # Page views (auth, category, product, order, promotion, user, inventory)
+```
+
+## Tech Stack
+
+| Tool           | Purpose                 |
+| :------------- | :---------------------- |
+| Vue 3          | UI framework            |
+| Vite           | Build tool & dev server |
+| Ant Design Vue | Component library       |
+| Pinia          | State management        |
+| Vue Router     | Routing                 |
+| Axios          | HTTP client             |
+| Tiptap         | Rich-text editor        |
