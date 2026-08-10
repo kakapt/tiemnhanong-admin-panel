@@ -85,7 +85,7 @@ const detailDrawer = ref(null);
 
 const columns = [
   { title: 'Tên', dataIndex: 'name', key: 'name' },
-  { title: 'Email/Điện thoại', key: 'contact', customRender: ({ record }) => `${record.email}\n${record.phone_number}` },
+  { title: 'Email/Điện thoại', key: 'contact', customRender: ({ record }) => record.phone_number ? `${record.email}\n${record.phone_number}` : record.email },
   { title: 'Số dư', key: 'balance' },
   { title: 'Trả sau', key: 'pay_later' },
   { title: 'Tài khoản', key: 'status' },
